@@ -1875,14 +1875,14 @@ let D = freshDefault();
 
 function save() { persist(SYNC.gk, D); }
 
-// 2026-11-28: 그동안 넣은 마통 잔액 기록을 한 번 비움 → 이제 출항 준비 탭에서 새로 넣은 값이 출발점 (이자율은 유지)
+// 2026-11-28: 그동안 넣은 마통 입력(잔액 기록·잔액·기준일·납부 기록·월 납부액)을 한 번 비움 → 이제 출항 준비 탭에서 새로 넣은 값이 출발점 (이자율은 유지)
 const OD_RESET_ID = '2026-11-28';
 function odResetOnce() {
     const st = SYNC.gk;
     if (!st || !st.fromServer || !st.exists || D.odResetAt === OD_RESET_ID) return;
     D.odLog = [];
     const loan = (D.loans || []).find(l => l.repaymentType === 'overdraft');
-    if (loan) { loan.remainingBalance = 0; loan.balanceAsOf = null; }
+    if (loan) { loan.remainingBalance = 0; loan.balanceAsOf = null; loan.completedSchedule = []; loan.monthlyPayment = 0; loan.memo = ''; }   // 이자율만 남김
     D.odResetAt = OD_RESET_ID;
     persist(st, D, { force: true });
 }
