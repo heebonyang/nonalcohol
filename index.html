@@ -226,6 +226,9 @@
         .voyage .v-list li.v-dragging { background: var(--surface-2); border-radius: 10px; box-shadow: 0 6px 16px rgba(0,0,0,0.12); position: relative; z-index: 1; }
         .voyage .v-list li.v-dragging .v-handle { color: var(--v-accent); cursor: grabbing; }
         .voyage .v-item.v-done .v-text { color: var(--v-muted); text-decoration: line-through; }
+        .voyage .v-edit { flex: 1; min-width: 0; margin: 6px 0; height: 40px; padding: 0 10px; border: 1.5px solid var(--v-accent); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.9rem; outline: none; }
+        .voyage .v-item { -webkit-touch-callout: none; transition: background .15s; border-radius: 10px; }
+        .voyage .v-item.v-pressing { background: var(--surface-3); }
         .voyage .v-remove { flex: none; width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; cursor: pointer; color: var(--v-muted); font-size: 1.2rem; line-height: 1; }
         .voyage .v-remove:hover { color: var(--v-fg); background: var(--surface-3); }
         .voyage .v-empty { margin: 16px 0 0; color: var(--v-muted); font-size: 0.86rem; }
@@ -1552,10 +1555,11 @@ function voyageOpen() { return todayStr() < JK_PROJECT.start; }   // 출항 전�
 function mountVoyage(root, storage) {
     let items = [];
     let lastTapAt = 0;   // 목록 전체에서 공유: 탭 직후 다른 줄로 새는 click 막기
+    let editing = null;  // 수정 중인 항목 id (그동안 목록을 다시 그리지 않음)
     root.classList.add('voyage');
     root.innerHTML = `
     <h2>출항 준비</h2>
-    <p class="v-sub">100일 항해를 준비하는 기간</p>
+    <p class="v-sub">100일 항해를 준비하는 기간 · 길게 누르면 수정</p>
     <div class="v-progress">
       <div class="v-track" aria-hidden="true"><div class="v-bar"></div></div>
       <span class="v-count" aria-live="polite">0 / 0</span>
@@ -1583,6 +1587,7 @@ function mountVoyage(root, storage) {
         Promise.resolve(storage.save(items.map(i => ({ ...i })))).catch(err => console.error('출항 준비 저장 실패', err));
     }
     function render() {
+        if (editing) return;
         const ordered = [...items.filter(i => !i.done), ...items.filter(i => i.done)];
         $('.v-list').replaceChildren(...ordered.map(row));
         const n = items.filter(i => i.done).length;
@@ -1608,13 +1613,25 @@ function mountVoyage(root, storage) {
         box.textContent = item.done ? '✓' : '';
         const toggle = () => { item.done = !item.done; commit(); };
         // 손가락을 뗄 때 체크 (click이 빠지는 기기에서도 확실하게). 끌거나 스크롤하면 체크 안 함
+        // 0.5초 길게 누르면 글자 수정
         let down = null;
-        label.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
-        label.addEventListener('pointercancel', () => { down = null; });
+        label.addEventListener('pointerdown', e => {
+            down = { x: e.clientX, y: e.clientY, id: e.pointerId, long: false };
+            // 0.5초가 지나면 표시만 하고, 손을 뗄 때 수정 시작 (iPhone은 손 뗄 때여야 키보드가 올라옴)
+            down.timer = setTimeout(() => { if (down) { down.long = true; label.classList.add('v-pressing'); if (navigator.vibrate) navigator.vibrate(15); } }, 500);
+        });
+        label.addEventListener('pointermove', e => {
+            if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) { clearTimeout(down.timer); down.long = false; label.classList.remove('v-pressing'); }
+        });
+        label.addEventListener('pointercancel', () => { if (down) clearTimeout(down.timer); down = null; label.classList.remove('v-pressing'); });
+        label.addEventListener('contextmenu', e => e.preventDefault());
         label.addEventListener('pointerup', e => {
             if (!down || down.id !== e.pointerId) return;
-            const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+            clearTimeout(down.timer);
+            const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), long = down.long;
             down = null;
+            label.classList.remove('v-pressing');
+            if (long) { lastTapAt = Date.now(); if (moved <= 10) startEdit(li, item); return; }
             if (moved > 10) return;
             lastTapAt = Date.now();
             toggle();
@@ -1642,6 +1659,36 @@ function mountVoyage(root, storage) {
         });
         li.append(handle, label, remove);
         return li;
+    }
+    // 글자 수정: 줄이 입력칸으로 바뀜. Enter·다른 곳 누르면 저장, Esc는 취소, 비우면 그대로
+    function startEdit(li, item) {
+        if (editing) return;
+        editing = item.id;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'v-edit';
+        input.value = item.text;
+        input.maxLength = 200;
+        input.setAttribute('aria-label', '할 일 수정');
+        li.querySelector('.v-item').replaceWith(input);
+        li.querySelector('.v-remove').hidden = true;
+        let done = false;
+        const finish = save => {
+            if (done) return;
+            done = true;
+            editing = null;
+            const text = input.value.trim().slice(0, 200);
+            const cur = items.find(i => i.id === item.id);
+            if (save && cur && text && text !== cur.text) { cur.text = text; commit(); }
+            else render();
+        };
+        input.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); finish(true); }
+            else if (e.key === 'Escape') finish(false);
+        });
+        input.addEventListener('blur', () => finish(true));
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
     }
 
     // ⠿ 손잡이로 순서 바꾸기 (마우스·터치 공통). 놓으면 그 순서로 저장
