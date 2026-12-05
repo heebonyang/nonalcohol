@@ -250,31 +250,6 @@
         @media (prefers-reduced-motion: reduce) { .voyage .v-bar { transition: none; } }
         #app-vy .voyage-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 16px 10px; margin-bottom: 12px; }
         #app-vy { padding: calc(env(safe-area-inset-top) + 20px) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
-        /* 출항 전 재정 (마통·카드·큰 지출) */
-        #app-vy .vf h3 { margin: 0; font: 700 1.25rem/1.2 var(--serif); letter-spacing: -0.02em; }
-        #app-vy .vf-sub { margin: 4px 0 0; color: var(--ink-3); font-size: 0.78rem; line-height: 1.5; }
-        #app-vy .vf-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-        #app-vy .vf-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.72rem; color: var(--ink-3); font-weight: 600; min-width: 0; }
-        #app-vy .vf-form .wide { grid-column: 1 / -1; }
-        #app-vy .vf input { width: 100%; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 0.92rem; }
-        #app-vy .vf input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
-        #app-vy .vf-btn { grid-column: 1 / -1; height: 42px; border: none; border-radius: 10px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 0.88rem; cursor: pointer; }
-        #app-vy .vf-buy-form { grid-template-columns: 1.6fr 1fr; }
-        #app-vy .vf-cap { margin-top: 14px; padding: 14px; background: var(--surface-2); border-radius: var(--radius-sm); }
-        #app-vy .vf-cap-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-        #app-vy .vf-cap-top b { font-size: 1.35rem; font-variant-numeric: tabular-nums; color: var(--c-card); }
-        #app-vy .vf-cap-top span { font-size: 0.76rem; color: var(--ink-3); font-weight: 600; text-align: right; }
-        #app-vy .vf-cap-track { height: 8px; margin-top: 10px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
-        #app-vy .vf-cap-fill { height: 100%; width: 0; border-radius: 999px; background: var(--c-card); transition: width .3s ease; }
-        #app-vy .vf-cap.over .vf-cap-top b, #app-vy .vf-cap.over .vf-cap-top span { color: var(--bad); }
-        #app-vy .vf-cap.over .vf-cap-fill { background: var(--bad); }
-        #app-vy .vf-list { list-style: none; margin: 10px 0 0; padding: 0; }
-        #app-vy .vf-list li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line-2); font-size: 0.88rem; }
-        #app-vy .vf-list .d { flex: none; width: 40px; color: var(--ink-3); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
-        #app-vy .vf-list .n { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-        #app-vy .vf-list .a { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
-        #app-vy .vf-list button { flex: none; width: 30px; height: 30px; border: none; background: none; color: var(--ink-3); font-size: 1.1rem; cursor: pointer; border-radius: 8px; }
-        #app-vy .vf-empty { margin: 10px 0 0; font-size: 0.8rem; color: var(--ink-3); }
 
         .app-section { display: none; }
         .app-section.active { display: block; animation: fade-in 0.25s ease; }
@@ -874,7 +849,7 @@
 <!-- ══ 메인 탭 내비게이션 ══ -->
 <nav class="main-nav">
     <button class="main-tab" data-app="vy" onclick="switchApp('vy', this)"><span class="tab-ico">⛵</span><span>출항 준비</span></button>
-    <button class="main-tab active" data-app="jk" onclick="switchApp('jk', this)"><span class="tab-ico">🌊</span><span>금주 100일</span></button>
+    <button class="main-tab active" data-app="jk" onclick="switchApp('jk', this)"><span class="tab-ico">🌊</span><span>Day 100</span></button>
     <button class="main-tab" data-app="gk" onclick="switchApp('gk', this)"><span class="tab-ico">💰</span><span>가계부</span></button>
 </nav>
 
@@ -882,22 +857,6 @@
 <div id="app-vy" class="app-section">
     <div class="container">
         <div class="card voyage-card"><div id="voyage-root"></div></div>
-        <div class="card voyage-card vf" id="vy-fin">
-            <h3>출항 전야제</h3>
-            <p class="vf-sub">긴축 항해 전 마지막 사치 · 한도 500만 원<br>카드값은 12/10 월급으로 다 갚고 0원으로 출항</p>
-            <div class="vf-cap">
-                <div class="vf-cap-top"><b id="vf-buy-total">0원</b><span id="vf-cap-left"></span></div>
-                <div class="vf-cap-track"><div class="vf-cap-fill" id="vf-cap-fill"></div></div>
-            </div>
-            <div class="vf-form vf-buy-form">
-                <label>무엇을<input type="text" id="vf-buy-name" placeholder="예) 플스5" maxlength="60" autocomplete="off"></label>
-                <label>금액 (원)<input type="number" id="vf-buy-amount" inputmode="numeric" min="0"></label>
-                <label class="wide">날짜<input type="date" id="vf-buy-date"></label>
-                <button class="vf-btn" onclick="vfAddBuy()">기록</button>
-            </div>
-            <ul class="vf-list" id="vf-buy-list"></ul>
-            <p class="vf-empty" id="vf-buy-empty">플스5처럼 굵직한 지출을 기록해 두세요.</p>
-        </div>
     </div>
 </div>
 
@@ -905,7 +864,7 @@
 <div id="app-jk" class="app-section active">
     <div class="container">
         <div class="page-head">
-            <h1 class="page-title">금주 100일</h1>
+            <h1 class="page-title">Day 100</h1>
             <span class="page-sub" id="jk-today"></span>
         </div>
         <div class="header-card">
@@ -1979,63 +1938,17 @@ function renderVoyage() {
         D_vy = { items: VY_SEED.map(i => ({ ...i })) };
         persist(st, D_vy);
     }
+    // 출항 전야제 칸을 없애면서 남은 기록도 정리 (한 번)
+    if (st && st.ready && st.fromServer && 'buys' in D_vy && voyageOpen()) {
+        const { buys, ...rest } = D_vy;
+        D_vy = rest;
+        persist(st, D_vy);
+    }
     _vyNotify();
-    renderVyFin();
     applyVoyageGate();
 }
 
-// ── 출항 전야제: 출항 전 마지막 사치 (한도 500만 원) ──
-// voyage/main { buys: [{id, date, name, amount, at}] }
-const VY_SPLURGE_CAP = 5000000;
-function vyMd(str) { return `${Number(str.slice(5, 7))}.${Number(str.slice(8))}`; }
-function vyBuyTotal() { return (D_vy.buys || []).reduce((s, b) => s + b.amount, 0); }
-function renderVyFin() {
-    const buys = [...(D_vy.buys || [])].sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0));
-    const total = vyBuyTotal(), left = VY_SPLURGE_CAP - total;
-    document.getElementById('vf-buy-total').textContent = fmtMoney(total);
-    document.getElementById('vf-cap-left').textContent = left >= 0 ? `남은 한도 ${fmtMoney(left)}` : `한도 ${fmtMoney(-left)} 넘음`;
-    document.getElementById('vf-cap-fill').style.width = Math.min(100, total / VY_SPLURGE_CAP * 100) + '%';
-    document.querySelector('#vy-fin .vf-cap').classList.toggle('over', left < 0);
-    document.getElementById('vf-buy-list').innerHTML = buys.map(b =>
-        `<li><span class="d">${vyMd(b.date)}</span><span class="n">${escHtml(b.name)}</span><span class="a">${fmtMoney(b.amount)}</span>` +
-        `<button type="button" aria-label="${escHtml(b.name)} 지우기" onclick="vfDelBuy('${b.id}')">×</button></li>`).join('');
-    document.getElementById('vf-buy-empty').hidden = buys.length > 0;
-    const di = document.getElementById('vf-buy-date'), today = todayStr();
-    di.max = today;
-    if (!di.value || di.value > today) di.value = today;
-}
-function vfNum(id) {
-    const v = document.getElementById(id).value.trim();
-    if (v === '') return null;
-    const n = parseInt(v, 10);
-    return isNaN(n) || n < 0 ? NaN : n;
-}
-function vfAddBuy() {
-    if (!voyageOpen()) { syncToast('⛵ 출항이 시작돼서 출항 준비는 닫혔어요'); return; }
-    const name = document.getElementById('vf-buy-name').value.trim();
-    const amount = vfNum('vf-buy-amount');
-    const date = document.getElementById('vf-buy-date').value;
-    if (!name) { alert('무엇을 샀는지 적어 주세요.'); return; }
-    if (!amount) { alert('금액을 확인해 주세요.'); return; }
-    if (!date || date > todayStr()) { alert('날짜를 확인해 주세요. (오늘까지)'); return; }
-    const after = vyBuyTotal() + amount;
-    if (after > VY_SPLURGE_CAP && !confirm(`한도 500만 원을 ${fmtMoney(after - VY_SPLURGE_CAP)} 넘어요.\n그래도 기록할까요?`)) return;
-    const id = 'b' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
-    D_vy = { ...D_vy, buys: [...(D_vy.buys || []), { id, date, name: name.slice(0, 60), amount, at: Date.now() }] };
-    persist(SYNC.vy, D_vy);
-    document.getElementById('vf-buy-name').value = '';
-    document.getElementById('vf-buy-amount').value = '';
-    renderVoyage();
-}
-function vfDelBuy(id) {
-    if (!voyageOpen()) return;
-    const b = (D_vy.buys || []).find(x => x.id === id);
-    if (!b || !confirm(`${b.name} ${fmtMoney(b.amount)} 기록을 지울까요?`)) return;
-    D_vy = { ...D_vy, buys: D_vy.buys.filter(x => x.id !== id) };
-    persist(SYNC.vy, D_vy);
-    renderVoyage();
-}
-Object.assign(window, { vfAddBuy, vfDelBuy });
+
 // 출항(12/14 0시) 후: 출항 준비 탭을 아예 없앰, 보고 있었다면 금주 탭으로
 function applyVoyageGate() {
     const open = voyageOpen();
@@ -3503,7 +3416,7 @@ function renderLiving() {
         const dLeft = Math.round((start - lvDate(todayStr())) / 86400000);
         document.getElementById('lv-waiting-dday').textContent = `D-${dLeft}`;
         document.getElementById('lv-waiting-text').textContent =
-            `${start.getMonth() + 1}월 ${start.getDate()}일(${WDS[start.getDay()]})부터 ${end.getMonth() + 1}월 ${end.getDate()}일(${WDS[end.getDay()]})까지, 금주 100일과 같은 기간 동안 생활비를 기록해요.`;
+            `${start.getMonth() + 1}월 ${start.getDate()}일(${WDS[start.getDay()]})부터 ${end.getMonth() + 1}월 ${end.getDate()}일(${WDS[end.getDay()]})까지, Day 100과 같은 기간 동안 생활비를 기록해요.`;
         document.getElementById('lv-breakdown-card').style.display = 'none';
         document.getElementById('lv-fixed-note').style.display = 'none';
         return;
@@ -3731,7 +3644,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (TEST_MODE) await testSetup();
     mountVoyage(document.getElementById('voyage-root'), voyageStorage);
     syncStore('vy', VY_DOC_REF, {
-        apply: data => { D_vy = { items: [], trash: [], buys: [], ...data }; },
+        apply: data => { D_vy = { items: [], trash: [], ...data }; },
         render: () => renderVoyage(),
     });
     syncStore('jk', JK_DOC_REF, {
