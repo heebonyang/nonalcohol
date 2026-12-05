@@ -338,7 +338,6 @@
         #app-jk .rules-title { font-size: 0.78rem; font-weight: 700; color: var(--ink-2); margin-bottom: 6px; }
         #app-jk .rules-list { padding-left: 18px; font-size: 0.8rem; color: var(--ink-2); line-height: 1.65; }
         #app-jk .rules-list b { color: var(--ink); }
-        #app-jk .rule-note { margin-top: 8px; font-size: 0.76rem; color: var(--ink-3); }
         #app-jk .trash-use-btn {
             width: 100%; height: 40px; margin-top: 8px; border: none; border-radius: 12px;
             background: transparent; color: var(--ink-3); font-size: 0.84rem; font-weight: 600;
@@ -856,14 +855,14 @@
             <div class="sub-title" id="jk-kicker">DAY 100</div>
             <div class="streak-row">
                 <span class="main-streak" id="day-count">0</span>
-                <span class="streak-unit" id="streak-text">일차 금주 중</span>
+                <span class="streak-unit" id="streak-text">일째</span>
             </div>
             <div class="jk-progress">
                 <div class="jk-progress-track"><div class="jk-progress-fill" id="jk-progress-fill" style="width:0%"></div></div>
                 <div class="jk-progress-legend"><span id="jk-progress-text">0 / 100일</span><span id="jk-progress-left"></span></div>
             </div>
             <div class="jk-meta">
-                <div class="jk-meta-item"><span class="jk-meta-label">연속 금주</span><span class="jk-meta-value" id="jk-streak">0일</span></div>
+                <div class="jk-meta-item"><span class="jk-meta-label">남은 쉼표</span><span class="jk-meta-value" id="jk-rest-left">5개</span></div>
                 <div class="jk-meta-item"><span class="jk-meta-label" id="jk-sober-label">누적 금주</span><span class="jk-meta-value" id="jk-sober-count">—</span></div>
                 <div class="jk-meta-item"><span class="jk-meta-label">🎤 부산 공연</span><span class="jk-meta-value" id="jk-concert">—</span></div>
             </div>
@@ -904,7 +903,6 @@
             <div class="rules">
                 <div class="rules-title">📜 나의 다섯 줄</div>
                 <ol class="rules-list" id="jk-rules"></ol>
-                <p class="rule-note" id="jk-rule-note"></p>
             </div>
             <button class="trash-use-btn" id="trash-use-btn" onclick="jk_useTrash()">, 쉼표 찍기</button>
             </div>
@@ -1268,17 +1266,6 @@ const JK_MAIN_REF = doc(db, 'challenge', 'main');
 const JK_DOC_REF = TEST_MODE ? doc(db, 'challenge', 'test') : JK_MAIN_REF;
 let D_jk = { records: [] };
 
-// 연속 금주: 오늘(오늘 기록이 없으면 어제)부터 거꾸로, 날짜가 끊기지 않고 이어진 승리 일수
-function getCurrentStreak(records) {
-    const map = new Map(records.map(r => [r.date, r.sober]));
-    const t = new Date(); t.setHours(0, 0, 0, 0);
-    let d = new Date(t);
-    const ymd = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-    if (!map.has(ymd(d))) d.setDate(d.getDate() - 1);
-    let streak = 0;
-    while (map.get(ymd(d)) === 'O') { streak++; d.setDate(d.getDate() - 1); }
-    return streak;
-}
 
 function jk_save() { persist(SYNC.jk, D_jk); }
 
@@ -1291,13 +1278,12 @@ const JK_PROJECT = Object.freeze({
 // ── 쉼표 규칙 (고정, 앱에서 수정 불가) ──
 const JK_TRASH = Object.freeze({ slots: 5, successDays: 95 });
 const JK_RULES = Object.freeze([
-    '<b>목표</b>: 쉼표 0개 (100일 연속 금주)',
-    '<b>성공 기준</b>: 쉼표 5개 이내 (95일 이상)',
-    '<b>연속 금지</b>: 이틀 연속으로는 찍지 않음',
-    '<b>초과 시</b>: 6번째부터는 "초과 1"로 적고 도전은 계속함',
-    '<b>기록</b>: 연속 일수와 누적 일수를 같이 적음',
+    '<b>목표</b>: 100일 중 95일 이상 금주 (쉼표 5개 이내)',
+    '<b>쉼표</b>: 술도 라이브도 함께 쉬는 날, 100일 동안 5개',
+    '<b>연이틀 금지</b>: 쉼표는 이틀 연달아 찍지 않음',
+    '<b>초과 시</b>: 6번째부터는 "초과 1"로 적고 항해는 계속함',
+    '<b>기록</b>: 금주한 날과 쉼표를 정직하게 적음',
 ]);
-const JK_RULE_NOTE = '🎤 쉼표를 찍은 날은 라이브도 함께 쉬어요';
 function jkEndStr() { return jkYmd(jkAdd(jkDate(JK_PROJECT.start), JK_PROJECT.days - 1)); }
 // 프로젝트 기간 안에서 찍은 쉼표 (날짜순) + 몇 번째인지·초과인지·연속인지
 function jkTrashUses() {
@@ -1336,7 +1322,6 @@ function jkToday() { const t = new Date(); t.setHours(0, 0, 0, 0); return t; }
 function jkDayIndex() { return Math.round((jkToday() - jkDate(JK_PROJECT.start)) / 86400000) + 1; } // Day 1 = 시작일
 
 function jk_updateSoberCounter() {
-    const streak = getCurrentStreak(D_jk.records);
     const start  = jkDate(JK_PROJECT.start);
     const last   = jkAdd(start, JK_PROJECT.days - 1);
     const concert = jkDate(JK_PROJECT.concert);
@@ -1367,8 +1352,9 @@ function jk_updateSoberCounter() {
     document.getElementById('jk-progress-text').textContent = legendL;
     document.getElementById('jk-progress-left').textContent = legendR;
 
-    // 아래 3칸: 연속 금주 · 기간 중 금주 성공 · 공연
-    document.getElementById('jk-streak').textContent = `${streak}일`;
+    // 아래 3칸: 남은 쉼표 · 기간 중 금주 · 공연
+    const restUsed = jkTrashUses().length;
+    document.getElementById('jk-rest-left').textContent = restUsed > JK_TRASH.slots ? `초과 ${restUsed - JK_TRASH.slots}` : `${JK_TRASH.slots - restUsed}개`;
     const inRange = D_jk.records.filter(r => r.date >= JK_PROJECT.start && r.date <= jkYmd(last));
     const soberDays = inRange.filter(r => r.sober === 'O').length;
     document.getElementById('jk-sober-label').textContent = '누적 금주';
@@ -1398,16 +1384,15 @@ function jk_renderTrash() {
 
     const consec = uses.some(u => u.consecutive);
     const statusEl = document.getElementById('jk-trash-status');
-    if (!started) statusEl.textContent = '12월 14일부터 세요. 목표는 0개, 5개까지는 성공이에요.';
+    if (!started) statusEl.textContent = '12월 14일부터 세요. 100일 동안 쉼표 5개까지 쓸 수 있어요.';
     else if (ended) statusEl.textContent = over ? `100일 완주! 초과 ${over}개 — 끝까지 이어 간 것 자체가 승리예요.`
-        : used === 0 ? '🏆 쉼표 없이, 완벽한 100일!' : `🎉 성공! 쉼표 ${used}개로 ${JK_PROJECT.days - used}일 금주.`;
+        : used === 0 ? '🏆 쉼표 없이 100일 완주!' : `🎉 성공! 쉼표 ${used}개로 ${JK_PROJECT.days - used}일 금주.`;
     else if (over) statusEl.textContent = `초과 ${over} — 성공 기준은 넘었지만 도전은 계속돼요. 오늘 하루에 집중해요.`;
-    else if (used === 0) statusEl.textContent = '아직 쉼표 없이 이어지고 있어요. 이대로 끝까지 가 봐요.';
+    else if (used === 0) statusEl.textContent = `아직 쉼표를 쓰지 않았어요. ${JK_TRASH.slots}개 모두 남아 있어요.`;
     else statusEl.textContent = `쉼표 ${JK_TRASH.slots - used}개 남았어요. 남은 날을 다 지키면 ${JK_PROJECT.days - used}일 금주로 성공이에요.`;
-    if (consec) statusEl.textContent += ' ⚠️ 이틀 연속 쉼표가 있어요.';
+    if (consec) statusEl.textContent += ' ⚠️ 이틀 연달아 찍은 쉼표가 있어요.';
 
     document.getElementById('jk-rules').innerHTML = JK_RULES.map(r => `<li>${r}</li>`).join('');
-    document.getElementById('jk-rule-note').textContent = JK_RULE_NOTE;
 }
 
 function jk_renderTable() {
@@ -1424,7 +1409,7 @@ function jk_renderTable() {
         const u = !ok ? uses.find(x => x.date === r.date) : null;
         const lv = jkLives()[r.date];
         const liveTag = lv ? (lv.url ? `<a class="jk-tag live" href="${escHtml(lv.url)}" target="_blank" rel="noopener">🎤 다시보기</a>` : '<span class="jk-tag live">🎤</span>') : '';
-        const tags = (u ? `<span class="jk-tag ${u.over ? 'over' : 'slot'}">${jkTrashLabel(u)}</span>${u.consecutive ? '<span class="jk-tag warn">연속</span>' : ''}` : '') + liveTag;
+        const tags = (u ? `<span class="jk-tag ${u.over ? 'over' : 'slot'}">${jkTrashLabel(u)}</span>${u.consecutive ? '<span class="jk-tag warn">이틀 연달아</span>' : ''}` : '') + liveTag;
         return `<div class="jk-row">
             <div class="jk-dot ${ok ? 'o' : 'x'}">${ok ? 'O' : '<span class="rest">,</span>'}</div>
             <div class="jk-info">
@@ -1460,7 +1445,7 @@ function jk_resetInputs() {
     const yest = jkAdd(jkToday(), -1), endD = jkDate(jkEndStr());
     for (let d = jkDate(JK_PROJECT.start); d <= yest && d <= endD; d = jkAdd(d, 1)) { if (!recorded.has(jkYmd(d))) miss.push(jkYmd(d)); }
     missEl.innerHTML = miss.length
-        ? `📝 <b>기록 안 한 날 ${miss.length}일</b> · 기록하면 연속 일수가 다시 이어져요<br>` +
+        ? `📝 <b>기록 안 한 날 ${miss.length}일</b> · 금주했으면 승리를, 쉬었으면 쉼표를 찍어 주세요<br>` +
           miss.slice(-7).map(m => `<button onclick="jk_pickDate('${m}')">${Number(m.slice(5, 7))}/${Number(m.slice(8))}</button>`).join('') +
           (miss.length > 7 ? ` <span class="muted">외 ${miss.length - 7}일</span>` : '')
         : '';
@@ -1473,7 +1458,7 @@ function jk_resetInputs() {
         : date === todayStr() ? ', 오늘 쉼표 찍기' : `, ${dLabel}에 쉼표 찍기`;
 }
 
-// 쉼표 찍기: 규칙 안내(남은 개수·초과·이틀 연속)를 보여 주고, 정직하게 기록
+// 쉼표 찍기: 규칙 안내(남은 개수·초과·이틀 연달아)를 보여 주고, 정직하게 기록
 function jk_useTrash() {
     const date = document.getElementById('targetDate').value;
     if (!date) { alert('날짜를 선택해 주세요.'); return; }
@@ -1487,7 +1472,7 @@ function jk_useTrash() {
     let msg = n <= JK_TRASH.slots
         ? `, 쉼표 ${n}/${JK_TRASH.slots}개를 찍어요.\n잠깐 쉬고, 문장은 이어져요. 이날은 라이브도 쉬어요.\n남은 쉼표: ${JK_TRASH.slots - others.length - 1}개`
         : `, ${n}번째 쉼표 — "초과 ${n - JK_TRASH.slots}"로 기록돼요.\n성공 기준(5개)은 넘었지만 도전은 계속돼요.`;
-    if (consecutive) msg += `\n\n⚠️ 규칙: 이틀 연속으로는 찍지 않음.\n그래도 정직하게 기록할까요?`;
+    if (consecutive) msg += `\n\n⚠️ 규칙: 쉼표는 이틀 연달아 찍지 않음.\n그래도 정직하게 기록할까요?`;
     if (wasWin) msg += `\n\n이 날의 승리 기록이 쉼표로 바뀌어요.`;
     if (!confirm(msg)) return;
     const reason = (prompt('어떤 상황이었는지 짧게 남겨 둘까요? (선택)', '') || '').trim().slice(0, 60);
