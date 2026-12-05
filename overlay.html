@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day100 오버레이</title>
+<!--
+  프리즘(PRISM) 웹 위젯용 방송 오버레이 — 금주 앱 기록을 실시간으로 보여 줌
+  · 기본: 어두운 반투명 카드  · ?light : 밝은 카드  · ?bare : 배경 없이 글자만
+  · ?test : 테스트 기록(challenge/test)
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&display=swap">
+<style>
+    html, body { margin: 0; background: transparent; }
+    body { font-family: Pretendard, -apple-system, sans-serif; display: flex; justify-content: center; padding: 12px; box-sizing: border-box; }
+    .card {
+        --bg: rgba(20, 20, 22, 0.62); --fg: #fff; --sub: rgba(255,255,255,0.72); --accent: #f0a37a; --track: rgba(255,255,255,0.18);
+        display: inline-flex; flex-direction: column; gap: 8px; padding: 14px 18px 14px; border-radius: 20px;
+        background: var(--bg); color: var(--fg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        min-width: 260px; max-width: 520px; box-sizing: border-box;
+    }
+    body.light .card { --bg: rgba(255, 252, 247, 0.9); --fg: #1d1b19; --sub: #6b645d; --accent: #c0582f; --track: rgba(0,0,0,0.1); }
+    body.bare .card { --bg: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; text-shadow: 0 1px 4px rgba(0,0,0,0.65); }
+    .top { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+    .day { font-family: 'Noto Serif KR', serif; font-weight: 700; font-size: 30px; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+    .day small { font-family: Pretendard, sans-serif; font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 4px; }
+    .tag { font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+    .track { height: 5px; border-radius: 999px; background: var(--track); overflow: hidden; }
+    .fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .6s ease; }
+    .row { display: flex; gap: 14px; font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .row span { color: var(--sub); font-weight: 600; margin-right: 3px; }
+    .rest { font-family: 'Noto Serif KR', serif; color: var(--accent); }
+    .hidden { visibility: hidden; }
+</style>
+</head>
+<body>
+<div class="card hidden" id="card">
+    <div class="top"><div class="day" id="day"></div><div class="tag" id="tag"></div></div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="row" id="row"></div>
+</div>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, doc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const q = new URLSearchParams(location.search);
+if (q.has('light')) document.body.classList.add('light');
+if (q.has('bare')) document.body.classList.add('bare');
+
+const app = initializeApp({
+    apiKey: "AIzaSyCE7iN5FD2d8HegeNx0BQt6Af935k4_yjI",
+    authDomain: "nonalcohol-f1fe7.firebaseapp.com",
+    projectId: "nonalcohol-f1fe7",
+    appId: "1:429464917450:web:a6304e8624a5a336bfeb33",
+});
+const db = getFirestore(app);
+
+// 금주 앱과 같은 일정·규칙 (index.html의 JK_PROJECT / JK_TRASH)
+const START = '2026-12-14', DAYS = 100, SLOTS = 5;
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const at0 = s => new Date(s + 'T00:00:00');
+const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const END = ymd(add(at0(START), DAYS - 1));
+
+let data = null;
+function render() {
+    if (!data) return;
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const day = Math.round((t - at0(START)) / 86400000) + 1;
+    const recs = (data.records || []).filter(r => r.date >= START && r.date <= END);
+    const sober = recs.filter(r => r.sober === 'O').length;
+    const rests = recs.filter(r => r.sober === 'X').length;
+    const lives = Object.keys(data.lives || {}).filter(d => d >= START && d <= END).length;
+    const $ = id => document.getElementById(id);
+    if (day < 1) {
+        $('day').innerHTML = `D-${1 - day}`;
+        $('tag').textContent = '12.14 광안리에서 출항';
+        $('fill').style.width = '0%';
+    } else if (day <= DAYS) {
+        $('day').innerHTML = `DAY ${day}<small>/ ${DAYS}</small>`;
+        $('tag').textContent = day === DAYS ? '마지막 날' : `${DAYS - day}일 남음`;
+        $('fill').style.width = day / DAYS * 100 + '%';
+    } else {
+        $('day').innerHTML = `DAY ${DAYS}<small>완주</small>`;
+        $('tag').textContent = '항해 완료';
+        $('fill').style.width = '100%';
+    }
+    $('row').style.display = $('fill').parentNode.style.display = day < 1 ? 'none' : '';
+    const restTxt = rests > SLOTS ? `${SLOTS}/${SLOTS} · 초과 ${rests - SLOTS}` : `${rests}/${SLOTS}`;
+    $('row').innerHTML = `<div><span>🌊 금주</span>${sober}일</div><div><span class="rest">,</span><span> 쉼표</span>${restTxt}</div><div><span>🎤 라이브</span>${lives}회</div>`;
+    $('card').classList.remove('hidden');
+}
+onSnapshot(doc(db, 'challenge', q.has('test') ? 'test' : 'main'), snap => { data = snap.exists() ? snap.data() : {}; render(); },
+           err => console.error('오버레이 불러오기 실패', err));
+setInterval(render, 60000);   // 자정이 지나면 DAY가 넘어감
+</script>
+</body>
+</html>
