@@ -186,7 +186,7 @@
 
         /* 🔒 12/14 전: 금주·마통·생활비 입력만 잠금 (학자금·구독은 그대로) */
         body.pre-start #app-jk .input-card .form-grid, body.pre-start #trash-use-btn, body.pre-start #app-jk .live-btns,
-        body.pre-start #od-update-btn, body.pre-start .lv-goal-btn { pointer-events: none; opacity: 0.4; }
+        body.pre-start .lv-goal-btn:not(.rs-goal-btn) { pointer-events: none; opacity: 0.4; }
         body.pre-start #app-jk .jk-missing { display: none; }
 
         /* ⛵ 출항 준비 — 받은 CSS를 앱 색·글꼴에 맞춤 (.voyage 아래로만) */
@@ -436,7 +436,7 @@
         /* ══ 가계부 ══ */
         /* 상단 세그먼트 탭 */
         #app-gk .gk-tabs {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
             background: var(--surface-3); padding: 4px; border-radius: 14px; margin-bottom: 14px;
         }
         #app-gk .gk-tab {
@@ -467,6 +467,40 @@
         }
         #app-gk .form-group input:focus, #app-gk .form-group select:focus { border-color: var(--accent); background-color: var(--surface); }
         #app-gk .gk-row { display: flex; gap: 10px; }
+        /* 100일 비상금 */
+        #app-gk .rs-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; color: var(--c-edu); }
+        #app-gk .rs-left { font-size: 2.3rem; font-weight: 700; margin-top: 8px; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+        #app-gk .rs-left.bad { color: var(--bad); }
+        #app-gk .rs-left-sub { font-size: 0.78rem; color: var(--ink-3); margin-top: 2px; }
+        #app-gk .rs-bar { position: relative; height: 10px; margin-top: 14px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+        #app-gk .rs-bar > div { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; transition: width .4s ease; }
+        #app-gk .rs-bar-plan { background: var(--c-edu); opacity: 0.3; }
+        #app-gk .rs-bar-spent { background: var(--c-edu); }
+        #app-gk .rs-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 0.76rem; color: var(--ink-3); }
+        #app-gk .rs-legend b { color: var(--ink); font-variant-numeric: tabular-nums; }
+        #app-gk .rs-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c-edu); margin-right: 4px; vertical-align: 0; }
+        #app-gk .rs-dot.plan { opacity: 0.3; }
+        #app-gk .rs-note { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-2); font-size: 0.74rem; color: var(--ink-3); }
+        #app-gk .rs-note b { color: var(--ink-2); }
+        #app-gk .rs-item { border-top: 1px solid var(--line-2); }
+        #app-gk .rs-item:first-child { border-top: none; }
+        #app-gk .rs-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; cursor: pointer; }
+        #app-gk .rs-check { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: #fff; }
+        #app-gk .rs-item.paid .rs-check { background: var(--c-edu); border-color: var(--c-edu); }
+        #app-gk .rs-name { flex: 1; min-width: 0; font-size: 0.9rem; font-weight: 600; overflow-wrap: anywhere; }
+        #app-gk .rs-name small { display: block; font-size: 0.72rem; color: var(--ink-3); font-weight: 500; margin-top: 1px; }
+        #app-gk .rs-amt { flex: none; text-align: right; font-size: 0.88rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+        #app-gk .rs-amt.tbd { color: var(--ink-3); font-weight: 600; }
+        #app-gk .rs-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 0 12px; }
+        #app-gk .rs-edit label { display: flex; flex-direction: column; gap: 4px; font-size: 0.7rem; color: var(--ink-3); font-weight: 600; min-width: 0; }
+        #app-gk .rs-edit .wide { grid-column: 1 / -1; }
+        #app-gk .rs-edit input, #app-gk .rs-add input { width: 100%; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); font-size: 0.88rem; outline: none; box-sizing: border-box; }
+        #app-gk .rs-edit-btns { grid-column: 1 / -1; display: flex; gap: 8px; }
+        #app-gk .rs-edit-btns button, #app-gk .rs-add button { height: 40px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.84rem; padding: 0 14px; }
+        #app-gk .rs-save { flex: 1; background: var(--ink); color: var(--bg); }
+        #app-gk .rs-del { background: var(--bad-soft); color: var(--bad); }
+        #app-gk .rs-add { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 6px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line-2); }
+        #app-gk .rs-add button { background: var(--ink); color: var(--bg); }
         #app-gk .gk-row .form-group { flex: 1; min-width: 0; }
         #app-gk .btn {
             height: 50px; padding: 0 18px; border: none; border-radius: 14px; width: 100%;
@@ -966,6 +1000,7 @@
 
         <div class="gk-tabs">
             <button class="gk-tab active" onclick="showTab('living')">생활비</button>
+            <button class="gk-tab" onclick="showTab('reserve')">비상금</button>
             <button class="gk-tab" onclick="showTab('subscription')">구독</button>
             <button class="gk-tab" onclick="showTab('loan')">학자금</button>
         </div>
@@ -1027,6 +1062,26 @@
             <div class="card" id="lv-list-card">
                 <h2 id="lv-list-title">100일 내역</h2>
                 <div id="lv-list"><div class="empty">아직 기록이 없어요</div></div>
+            </div>
+        </div>
+
+        <div id="tab-reserve" style="display:none">
+            <div class="card rs-hero">
+                <div class="rs-label"><span>100일 비상금</span><button class="lv-goal-btn rs-goal-btn" onclick="rsEditGoal()">목표 <span id="rs-goal"></span> ✏️</button></div>
+                <div class="rs-left serif" id="rs-left">0원</div>
+                <div class="rs-left-sub">남음</div>
+                <div class="rs-bar"><div class="rs-bar-plan" id="rs-bar-plan"></div><div class="rs-bar-spent" id="rs-bar-spent"></div></div>
+                <div class="rs-legend"><span><i class="rs-dot spent"></i>쓴 돈 <b id="rs-spent"></b></span><span><i class="rs-dot plan"></i>쓸 예정 <b id="rs-plan"></b></span><span>여유 <b id="rs-free"></b></span></div>
+                <div class="rs-note">100일 예산 · 생활비 <b id="rs-living"></b> + 비상금 <b id="rs-goal2"></b></div>
+            </div>
+            <div class="card">
+                <h2>쓸 곳</h2>
+                <div id="rs-list"></div>
+                <div class="rs-add">
+                    <input type="text" id="rs-name" placeholder="항목 (예: 장비 수리)" maxlength="40" autocomplete="off">
+                    <input type="number" id="rs-plan-in" placeholder="예상 금액" inputmode="numeric" min="0">
+                    <button onclick="rsAdd()">추가</button>
+                </div>
             </div>
         </div>
 
@@ -2007,7 +2062,8 @@ const DEFAULT = {
     subscriptions: [],   // [{id, name, cycle, amount, billingDay, billingDate, active}]
     loans: [],
     livingLog: [],       // [{id, date, amount, category, memo, card(신용카드 여부)}] 순수 생활비
-    livingGoal100: 3300000, // 환골탈태 100일(12/14~3/23) 생활비 목표
+    livingGoal100: 3000000, // 환골탈태 100일(12/14~3/23) 생활비 목표
+    reserve100: null,       // 100일 비상금 { goal, items: [{id, name, plan, spent, date}] } (null이면 기본값)
     odLog: [],           // 마통 잔액 기록 [{date, balance, at}]
     livingCats: null,    // 생활비 분류 목록 (null이면 기본값)           // [{id, name, remainingBalance, interestRate, monthlyPayment, paymentDay, memo}]
     overdraftReminderMonth: ''  // 'YYYY-MM' - 마지막으로 알림 확인한 월
@@ -2016,6 +2072,96 @@ const freshDefault = () => JSON.parse(JSON.stringify(DEFAULT));   // 기본값 �
 let D = freshDefault();
 
 function save() { persist(SYNC.gk, D); }
+
+// ═══ 100일 비상금 (생활비와 따로: 미국 왕복 비행기표·공연 대관비·디씽 작업비 등) ═══
+// 남음 = 목표 − 실제 쓴 돈. '쓸 예정'은 아직 안 쓴 항목의 예상 금액 합계, '여유' = 남음 − 쓸 예정
+const RS_SEED = () => ({ goal: 7000000, items: [
+    { id: 'rs-flight',  name: '미국 왕복 비행기표', plan: null, spent: null, date: '' },
+    { id: 'rs-venue',   name: '공연 대관비',       plan: null, spent: null, date: '' },
+    { id: 'rs-dsing',   name: '디씽 작업비',       plan: null, spent: null, date: '' },
+] });
+function rsData() { if (!D.reserve100 || !Array.isArray(D.reserve100.items)) D.reserve100 = RS_SEED(); return D.reserve100; }
+let _rsOpen = null;
+function renderReserve() {
+    const r = rsData();
+    const spent = r.items.reduce((s, i) => s + (i.spent || 0), 0);
+    const plan = r.items.filter(i => i.spent == null).reduce((s, i) => s + (i.plan || 0), 0);
+    const left = r.goal - spent, free = left - plan;
+    const leftEl = document.getElementById('rs-left');
+    leftEl.textContent = fmtMoney(left);
+    leftEl.classList.toggle('bad', left < 0);
+    document.getElementById('rs-goal').textContent = fmtMoney(r.goal);
+    document.getElementById('rs-goal2').textContent = fmtMoney(r.goal);
+    document.getElementById('rs-living').textContent = fmtMoney(lvGoal());
+    document.getElementById('rs-spent').textContent = fmtMoney(spent);
+    document.getElementById('rs-plan').textContent = fmtMoney(plan);
+    const freeEl = document.getElementById('rs-free');
+    freeEl.textContent = fmtMoney(free);
+    freeEl.style.color = free < 0 ? 'var(--bad)' : '';
+    const pct = x => Math.max(0, Math.min(100, r.goal ? x / r.goal * 100 : 0)) + '%';
+    document.getElementById('rs-bar-spent').style.width = pct(spent);
+    document.getElementById('rs-bar-plan').style.width = pct(spent + plan);
+    const md = s => s ? `${Number(s.slice(5, 7))}/${Number(s.slice(8))}` : '';
+    const list = [...r.items].sort((a, b) => (a.spent != null) - (b.spent != null));
+    document.getElementById('rs-list').innerHTML = list.length ? list.map(i => {
+        const paid = i.spent != null, open = _rsOpen === i.id;
+        const sub = paid ? `${md(i.date) ? md(i.date) + ' · ' : ''}${i.plan ? '예상 ' + fmtMoney(i.plan) : '썼어요'}` : '아직 안 씀';
+        const amt = paid ? `<span class="rs-amt">${fmtMoney(i.spent)}</span>` : i.plan ? `<span class="rs-amt">${fmtMoney(i.plan)}</span>` : '<span class="rs-amt tbd">금액 미정</span>';
+        return `<div class="rs-item${paid ? ' paid' : ''}">
+            <div class="rs-row" onclick="rsToggle('${i.id}')"><span class="rs-check">${paid ? '✓' : ''}</span><span class="rs-name">${escHtml(i.name)}<small>${sub}</small></span>${amt}</div>
+            ${open ? `<div class="rs-edit">
+                <label class="wide">항목<input type="text" id="rs-e-name" value="${escHtml(i.name)}" maxlength="40"></label>
+                <label>예상 금액<input type="number" id="rs-e-plan" inputmode="numeric" min="0" value="${i.plan ?? ''}"></label>
+                <label>실제 쓴 돈<input type="number" id="rs-e-spent" inputmode="numeric" min="0" value="${i.spent ?? ''}" placeholder="쓰면 입력"></label>
+                <label class="wide">쓴 날<input type="date" id="rs-e-date" value="${i.date || ''}" max="${todayStr()}"></label>
+                <div class="rs-edit-btns"><button class="rs-save" onclick="rsSave('${i.id}')">저장</button><button class="rs-del" onclick="rsDel('${i.id}')">삭제</button></div>
+            </div>` : ''}
+        </div>`;
+    }).join('') : '<div class="empty">쓸 곳을 추가해 보세요</div>';
+}
+function rsToggle(id) { _rsOpen = _rsOpen === id ? null : id; renderReserve(); }
+const rsNum = v => { v = String(v).trim(); if (v === '') return null; const n = parseInt(v, 10); return isNaN(n) || n < 0 ? NaN : n; };
+function rsSave(id) {
+    const r = rsData(), it = r.items.find(i => i.id === id);
+    if (!it) return;
+    const name = document.getElementById('rs-e-name').value.trim();
+    const plan = rsNum(document.getElementById('rs-e-plan').value), spent = rsNum(document.getElementById('rs-e-spent').value);
+    let date = document.getElementById('rs-e-date').value;
+    if (!name) { alert('항목 이름을 적어 주세요.'); return; }
+    if (Number.isNaN(plan) || Number.isNaN(spent)) { alert('금액을 확인해 주세요.'); return; }
+    if (spent != null && !date) date = todayStr();
+    Object.assign(it, { name: name.slice(0, 40), plan, spent, date: spent != null ? date : '' });
+    D.reserve100 = { ...r, items: r.items.map(i => ({ ...i })) };
+    _rsOpen = null;
+    save(); renderReserve();
+}
+function rsDel(id) {
+    const r = rsData(), it = r.items.find(i => i.id === id);
+    if (!it || !confirm(`'${it.name}' 항목을 지울까요?`)) return;
+    D.reserve100 = { ...r, items: r.items.filter(i => i.id !== id) };
+    _rsOpen = null;
+    save(); renderReserve();
+}
+function rsAdd() {
+    const name = document.getElementById('rs-name').value.trim();
+    const plan = rsNum(document.getElementById('rs-plan-in').value);
+    if (!name) { alert('항목 이름을 적어 주세요.'); return; }
+    if (Number.isNaN(plan)) { alert('금액을 확인해 주세요.'); return; }
+    const r = rsData();
+    D.reserve100 = { ...r, items: [...r.items, { id: 'rs' + Date.now().toString(36), name: name.slice(0, 40), plan, spent: null, date: '' }] };
+    document.getElementById('rs-name').value = '';
+    document.getElementById('rs-plan-in').value = '';
+    save(); renderReserve();
+}
+function rsEditGoal() {
+    const r = rsData();
+    const v = rsNum((prompt('100일 비상금 목표 (원)', r.goal) || '').replace(/,/g, ''));
+    if (v == null) return;
+    if (Number.isNaN(v) || v <= 0) { alert('금액을 확인해 주세요.'); return; }
+    D.reserve100 = { ...r, goal: v };
+    save(); renderReserve();
+}
+Object.assign(window, { rsToggle, rsSave, rsDel, rsAdd, rsEditGoal });
 
 // 2026-11-28: 그동안 넣은 마통 입력(잔액 기록·잔액·기준일·납부 기록·월 납부액)을 한 번 비움 → 이제 출항 준비 탭에서 새로 넣은 값이 출발점 (이자율은 유지)
 const OD_RESET_ID = '2026-11-28';
@@ -2065,7 +2211,7 @@ function syncStore(name, ref, { apply, render }) {
 
 // 🔒 12월 14일 0시 전에는 금주·마통·생활비 기록을 잠금 (학자금·구독은 언제든). 테스트 모드는 날짜를 옮겨서 열림
 function preStart() { return todayStr() < JK_PROJECT.start; }
-const PRESTART_LOCKED = { jk: null /* 금주 전체 */, gk: ['livingLog', 'odLog', 'livingGoal100', 'livingCats'] };
+const PRESTART_LOCKED = { jk: null /* 금주 전체 */, gk: ['livingLog', 'livingGoal100', 'livingCats'] };   // 마통은 지금부터 입력 가능
 function preStartBlocked(st, obj) {
     if (!preStart() || !st) return false;
     const locked = PRESTART_LOCKED[st.name];
@@ -2257,11 +2403,11 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setInterval(() => { if (document.visibilityState === 'visible') refreshForToday(); }, 60000);
 
 function renderAllGk() {
-    renderSubscriptions(); renderLoans(); renderLvCats(); renderLiving(); renderDebtHero();
+    renderSubscriptions(); renderLoans(); renderLvCats(); renderLiving(); renderDebtHero(); renderReserve();
 }
 
 function showTab(name) {
-    const TABS = ['living', 'subscription', 'loan'];
+    const TABS = ['living', 'reserve', 'subscription', 'loan'];
     TABS.forEach(t => {
         document.getElementById(`tab-${t}`).style.display = t === name ? 'block' : 'none';
     });
@@ -2269,6 +2415,7 @@ function showTab(name) {
         el.classList.toggle('active', TABS[i] === name);
     });
     if (name === 'living') renderLiving();
+    if (name === 'reserve') renderReserve();
     if (name === 'subscription') renderSubscriptions();
     if (name === 'loan') renderLoans();
     try { localStorage.setItem('tab:gk', name); } catch (e) {}
@@ -2278,7 +2425,7 @@ function showTab(name) {
 function restoreTabs() {
     let main = null, sub = null;
     try { main = localStorage.getItem('tab:main'); sub = localStorage.getItem('tab:gk'); } catch (e) {}
-    if (sub && ['living', 'subscription', 'loan'].includes(sub)) showTab(sub);
+    if (sub && ['living', 'reserve', 'subscription', 'loan'].includes(sub)) showTab(sub);
     if (main === 'gk' || (main === 'vy' && voyageOpen())) {
         document.querySelectorAll('.app-section').forEach(el => el.classList.toggle('active', el.id === 'app-' + main));
         document.querySelectorAll('.main-tab').forEach(el => el.classList.toggle('active', el.dataset.app === main));
@@ -2854,8 +3001,7 @@ function odCardThisMonth() {
 function renderDebtHero() {
     const hero = document.getElementById('od-hero');
     const ub = document.getElementById('od-update-btn');
-    if (preStart()) { ub.textContent = '🔒 12월 14일부터 입력'; document.getElementById('od-form').style.display = 'none'; }
-    else if (document.getElementById('od-form').style.display === 'none') ub.textContent = '잔액 · 이자율 수정';
+    if (document.getElementById('od-form').style.display === 'none') ub.textContent = '잔액 · 이자율 수정';
     const loan = odLoan();
     if (!loan) { hero.style.display = 'none'; return; }
     hero.style.display = '';
@@ -2900,7 +3046,6 @@ function renderDebtHero() {
 }
 
 function odToggleForm() {
-    if (preStart()) return;
     const f = document.getElementById('od-form'), btn = document.getElementById('od-update-btn');
     const open = f.style.display === 'none';
     f.style.display = open ? '' : 'none';
@@ -3182,7 +3327,7 @@ const LV_START = JK_PROJECT.start;   // 2026-12-14 (월)
 function lvDate(str) { return new Date(str + 'T00:00:00'); }
 function lvAddDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
 const LV_END = lvYmd(lvAddDays(lvDate(LV_START), JK_PROJECT.days - 1));   // 2027-03-23 (화)
-const LV_GOAL_DEFAULT = 3300000;     // 100일 생활비 목표 기본값 (월 100만원 × 약 3.3개월)
+const LV_GOAL_DEFAULT = 3000000;     // 100일 생활비 목표 기본값 (생활비 300만 + 비상금 700만)
 function lvGoal() { return D.livingGoal100 || LV_GOAL_DEFAULT; }
 
 // 이번 달 고정 지출(구독·대출) 합계 — 생활비 목표와는 별도
