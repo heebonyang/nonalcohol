@@ -360,6 +360,7 @@
         #app-jk .btn-live { width: 100%; height: 46px; border: 1.5px solid var(--ink); border-radius: 14px; background: none; color: var(--ink); font-size: 0.95rem; font-weight: 700; }
         #app-jk .btn-live.done { border-color: transparent; background: var(--surface-3); color: var(--ink-2); }
         #app-jk .btn-live:disabled { opacity: 0.45; }
+        #app-jk .btn-live.kept { pointer-events: none; }
         #app-jk .live-url { display: flex; gap: 6px; margin-top: 8px; }
         #app-jk .live-url input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); font-size: 0.85rem; outline: none; }
         #app-jk .live-url button { flex: none; height: 40px; padding: 0 12px; border: none; border-radius: 10px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 0.8rem; }
@@ -1282,7 +1283,7 @@ const JK_RULES = Object.freeze([
     '<b>쉼표</b>: 술도 라이브도 함께 쉬는 날, 100일 동안 5개',
     '<b>연이틀 금지</b>: 쉼표는 이틀 연달아 찍지 않음',
     '<b>초과 시</b>: 6번째부터는 "초과 1"로 적고 항해는 계속함',
-    '<b>기록</b>: 금주한 날과 쉼표를 정직하게 적음',
+    '<b>기록</b>: 정직하게 적고, 어떤 기록도 지우지 않음',
 ]);
 function jkEndStr() { return jkYmd(jkAdd(jkDate(JK_PROJECT.start), JK_PROJECT.days - 1)); }
 // 프로젝트 기간 안에서 찍은 쉼표 (날짜순) + 몇 번째인지·초과인지·연속인지
@@ -1312,6 +1313,15 @@ function jkLiveStats() {
     }
     return { done, missed };
 }
+// 기록은 지우지 않음 (완벽주의 내려놓기). 잘못 누른 것만 10분 안에 되돌릴 수 있음
+const JK_UNDO_MS = 10 * 60 * 1000;
+function jkCanUndo(x) { return !!(x && x.at && Date.now() - x.at < JK_UNDO_MS); }
+// 되돌리기 시간이 지나면 버튼을 거둠 (1분마다 확인)
+setInterval(() => {
+    if (!SYNC.jk || !SYNC.jk.ready || document.visibilityState !== 'visible') return;
+    const recent = x => x && x.at && Date.now() - x.at < JK_UNDO_MS + 70000;
+    if (D_jk.records.some(recent) || Object.values(D_jk.lives || {}).some(recent)) jk_renderTable();
+}, 60000);
 function jkTrashLabel(u) { return u.over ? `초과 ${u.over}` : `쉼표 ${u.n}/${JK_TRASH.slots}`; }
 
 function jkDate(str) { return new Date(str + 'T00:00:00'); }
@@ -1416,9 +1426,7 @@ function jk_renderTable() {
                 <div class="jk-date">${d.getMonth() + 1}월 ${d.getDate()}일<small>${WD[d.getDay()]}요일</small>${tags}</div>
                 ${reasonHtml}
             </div>
-            <div class="jk-actions">
-                <button class="btn-del"  onclick="jk_deleteRecord('${safeDate}')">삭제</button>
-            </div>
+            ${jkCanUndo(r) ? `<div class="jk-actions"><button class="btn-edit" onclick="jk_deleteRecord('${safeDate}')">되돌리기</button></div>` : ''}
         </div>`;
     };
     const SHOW = 5;
@@ -1436,8 +1444,10 @@ function jk_resetInputs() {
     const btn  = document.getElementById('save-btn');
     const done = D_jk.records.some(r => r.date === date && r.sober === 'O');
     const isToday = date === todayStr();
-    btn.disabled = done || preStart();
-    btn.textContent = preStart() ? '🔒 12월 14일부터' : done ? '✓ 이 날은 이미 승리' : isToday ? '🏅 오늘도 승리' : '🏅 이 날도 승리';
+    const restRec = D_jk.records.find(r => r.date === date && r.sober === 'X');
+    const restLocked = !!restRec && !jkCanUndo(restRec);
+    btn.disabled = done || preStart() || restLocked;
+    btn.textContent = preStart() ? '🔒 12월 14일부터' : done ? '✓ 이 날은 이미 승리' : restLocked ? ', 이 날은 쉼표 — 그대로 남겨요' : isToday ? '🏅 오늘도 승리' : '🏅 이 날도 승리';
     // 100일 중 어제까지 기록이 빈 날: 누르면 그 날짜로 바로 이동
     const missEl = document.getElementById('jk-missing');
     const recorded = new Set(D_jk.records.map(r => r.date));
@@ -1470,14 +1480,14 @@ function jk_useTrash() {
     const consecutive = others.some(u => u.date === jkYmd(jkAdd(d, -1)) || u.date === jkYmd(jkAdd(d, 1)));
     const wasWin = D_jk.records.some(r => r.date === date && r.sober === 'O');
     let msg = n <= JK_TRASH.slots
-        ? `, 쉼표 ${n}/${JK_TRASH.slots}개를 찍어요.\n잠깐 쉬고, 문장은 이어져요. 이날은 라이브도 쉬어요.\n남은 쉼표: ${JK_TRASH.slots - others.length - 1}개`
+        ? `, 쉼표 ${n}/${JK_TRASH.slots}개를 찍어요.\n잠깐 쉬고, 문장은 이어져요. 이날은 라이브도 쉬어요.\n남은 쉼표: ${JK_TRASH.slots - others.length - 1}개\n\n찍은 쉼표는 지우지 않고 남겨요. (잘못 눌렀다면 10분 안에 되돌릴 수 있어요)`
         : `, ${n}번째 쉼표 — "초과 ${n - JK_TRASH.slots}"로 기록돼요.\n성공 기준(5개)은 넘었지만 도전은 계속돼요.`;
     if (consecutive) msg += `\n\n⚠️ 규칙: 쉼표는 이틀 연달아 찍지 않음.\n그래도 정직하게 기록할까요?`;
     if (wasWin) msg += `\n\n이 날의 승리 기록이 쉼표로 바뀌어요.`;
     if (!confirm(msg)) return;
     const reason = (prompt('어떤 상황이었는지 짧게 남겨 둘까요? (선택)', '') || '').trim().slice(0, 60);
     const idx = D_jk.records.findIndex(r => r.date === date);
-    const rec = { date, sober: 'X', reason };
+    const rec = { date, sober: 'X', reason, at: Date.now() };
     if (idx >= 0) D_jk.records[idx] = { ...D_jk.records[idx], ...rec };
     else D_jk.records.push(rec);
     jk_save();
@@ -1490,9 +1500,10 @@ function jk_renderLive(date) {
     const btn = document.getElementById('live-btn');
     const dLabel = date === todayStr() ? '오늘' : date ? `${Number(date.slice(5, 7))}/${Number(date.slice(8))}` : '';
     btn.classList.toggle('done', !!lv);
+    btn.classList.toggle('kept', !!lv && !jkCanUndo(lv));
     btn.disabled = preStart() || !date || date > todayStr() || date < JK_PROJECT.start || date > jkEndStr() || (rest && !lv);
     btn.textContent = preStart() ? '🔒 12월 14일 광안리 첫 라이브부터'
-        : lv ? `✓ ${dLabel} 라이브 완료 (누르면 취소)`
+        : lv ? `✓ ${dLabel} 라이브 완료${jkCanUndo(lv) ? ' (10분 안에 되돌리기)' : ''}`
         : rest ? `, ${dLabel}은 쉼표 — 라이브도 쉬는 날`
         : `🎤 ${dLabel} 라이브 완료`;
     document.getElementById('live-url').style.display = lv ? '' : 'none';
@@ -1506,7 +1517,8 @@ function jk_toggleLive() {
     if (!date || date > todayStr()) return;
     const lives = jkLives();
     if (lives[date]) {
-        if (!confirm(`${Number(date.slice(5, 7))}/${Number(date.slice(8))} 라이브 기록을 취소할까요?`)) return;
+        if (!jkCanUndo(lives[date])) return;   // 남긴 기록은 지우지 않음
+        if (!confirm(`방금 누른 ${Number(date.slice(5, 7))}/${Number(date.slice(8))} 라이브 기록을 되돌릴까요?`)) return;
         delete lives[date];
     } else lives[date] = { at: Date.now(), url: '' };
     D_jk.lives = { ...lives };
@@ -1538,7 +1550,8 @@ function jk_addRecord() {
     if (!date) { alert('날짜를 선택해 주세요.'); return; }
     if (date > todayStr()) { alert('아직 오지 않은 날은 기록할 수 없어요.'); return; }
     const idx = D_jk.records.findIndex(r => r.date === date);
-    const newRecord = { date, sober: 'O', reason: '' };
+    if (idx >= 0 && D_jk.records[idx].sober === 'X' && !jkCanUndo(D_jk.records[idx])) { alert('쉼표를 찍은 날이에요. 쉼표도 기록이라 지우거나 바꾸지 않아요.'); return; }
+    const newRecord = { date, sober: 'O', reason: '', at: Date.now() };
     if (idx >= 0) {
         D_jk.records[idx] = { ...D_jk.records[idx], ...newRecord }; // 예전 기록의 다른 필드는 보존
     } else {
@@ -1549,7 +1562,9 @@ function jk_addRecord() {
 }
 
 function jk_deleteRecord(date) {
-    if (confirm('정말 삭제하시겠습니까?')) {
+    const r = D_jk.records.find(x => x.date === date);
+    if (!jkCanUndo(r)) { alert('남긴 기록은 지우지 않아요.'); jk_renderTable(); return; }
+    if (confirm('방금 남긴 기록을 되돌릴까요?')) {
         D_jk.records = D_jk.records.filter(r => r.date !== date);
         jk_save();
         jk_renderTable();
