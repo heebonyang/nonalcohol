@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day100 오버레이</title>
 <!--
-  프리즘(PRISM) 웹 위젯용 방송 오버레이 — 금주 앱 기록을 실시간으로 보여 줌
+  프리즘(PRISM) 웹 위젯용 방송 오버레이 — Day 100 앱 기록(DAY · 쉼표 · 라이브 횟수)을 실시간으로 보여 줌 (금주 일수는 보여 주지 않음)
   · 기본: 어두운 반투명 카드  · ?light : 밝은 카드  · ?bare : 배경 없이 글자만
   · ?test : 테스트 기록(challenge/test)
 -->
@@ -56,7 +56,7 @@ const app = initializeApp({
 });
 const db = getFirestore(app);
 
-// 금주 앱과 같은 일정·규칙 (index.html의 JK_PROJECT / JK_TRASH)
+// Day 100 앱과 같은 일정·규칙 (index.html의 JK_PROJECT / JK_TRASH)
 const START = '2026-12-14', DAYS = 100, SLOTS = 5;
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -70,7 +70,6 @@ function render() {
     const t = new Date(); t.setHours(0, 0, 0, 0);
     const day = Math.round((t - at0(START)) / 86400000) + 1;
     const recs = (data.records || []).filter(r => r.date >= START && r.date <= END);
-    const sober = recs.filter(r => r.sober === 'O').length;
     const rests = recs.filter(r => r.sober === 'X').length;
     const lives = Object.keys(data.lives || {}).filter(d => d >= START && d <= END).length;
     const $ = id => document.getElementById(id);
@@ -89,7 +88,7 @@ function render() {
     }
     $('row').style.display = $('fill').parentNode.style.display = day < 1 ? 'none' : '';
     const restTxt = rests > SLOTS ? `${SLOTS}/${SLOTS} · 초과 ${rests - SLOTS}` : `${rests}/${SLOTS}`;
-    $('row').innerHTML = `<div><span>🌊 금주</span>${sober}일</div><div><span class="rest">,</span><span> 쉼표</span>${restTxt}</div><div><span>🎤 라이브</span>${lives}회</div>`;
+    $('row').innerHTML = `<div><span class="rest">,</span><span> 쉼표</span>${restTxt}</div><div><span>🎤 라이브</span>${lives}회</div>`;
     $('card').classList.remove('hidden');
 }
 onSnapshot(doc(db, 'challenge', q.has('test') ? 'test' : 'main'), snap => { data = snap.exists() ? snap.data() : {}; render(); },
