@@ -1050,7 +1050,7 @@
             <div class="card fold loan-import" id="ln-import">
                 <button class="fold-toggle card-fold" onclick="toggleFold('ln-import')"><span>출금 내역 넣기</span><span class="chev">▾</span></button>
                 <div class="fold-body" style="margin-top:12px">
-                    <textarea id="loan-import-text" rows="3" placeholder="예) 12/16 81,362 (여러 줄 붙여넣기 가능)"></textarea>
+                    <textarea id="loan-import-text" rows="3" placeholder="예) 81,362 (금액만 넣어도 돼요 · 여러 줄 가능)"></textarea>
                     <button class="btn btn-primary" onclick="loanImportPayments()">어느 대출인지 찾아서 반영</button>
                 </div>
             </div>
@@ -2703,14 +2703,15 @@ function parsePaymentLines(text) {
             if (`${y}-${pad(m)}-${pad(d)}` > today) y -= 1;   // 아직 안 온 날짜면 작년
         }
         const nums = (rest.match(/\d[\d,]*/g) || []).map(n => parseInt(n.replace(/,/g, ''))).filter(n => n >= 1000);
-        if (!m || !d || !nums.length || m > 12 || d > 31) { bad.push(line); return; }
-        out.push({ date: `${y}-${pad(m)}-${pad(d)}`, amount: nums[nums.length - 1], line });
+        if (!nums.length || (m && (m > 12 || d > 31))) { bad.push(line); return; }
+        // 날짜가 없으면 금액만으로 찾음 (date: null)
+        out.push({ date: m ? `${y}-${pad(m)}-${pad(d)}` : null, amount: nums[nums.length - 1], line });
     });
     return { out, bad };
 }
 
 function paymentCandidates(dateStr, taken) {
-    const paid = new Date(dateStr + 'T00:00:00');
+    const paid = new Date((dateStr || todayStr()) + 'T00:00:00');
     const list = [];
     (D.loans || []).filter(l => l.repaymentType && l.repaymentType !== 'overdraft').forEach(loan => {
         const done = new Set((loan.completedSchedule || []).map(c => c.date));
@@ -2718,9 +2719,12 @@ function paymentCandidates(dateStr, taken) {
             const key = loan.id + '|' + it.date;
             if (done.has(it.date) || taken.has(key)) return;
             const gap = Math.round((paid - it.payDate) / 86400000);   // +: 예정일보다 늦게 빠짐
-            if (gap >= -MATCH_AFTER && gap <= MATCH_BEFORE) list.push({ loan, it, gap, key });
+            if (dateStr) { if (gap >= -MATCH_AFTER && gap <= MATCH_BEFORE) list.push({ loan, it, gap, key }); }
+            else if (gap >= -MATCH_AFTER) list.push({ loan, it, gap: 0, key });   // 날짜 없음: 오늘(+3일)까지 예정된 미납 회차 전부
         });
     });
+    // 날짜 없을 땐 가장 오래된 미납 회차부터
+    if (!dateStr) list.sort((a, b) => a.it.payDate - b.it.payDate).forEach((c, i) => c.ord = i);
     return list;
 }
 const matchTol = expected => Math.max(300, Math.round(expected * 0.03));
@@ -2732,7 +2736,7 @@ function findPaymentMatch(entry, taken) {
     cands.forEach(c => {
         const diff = Math.abs(entry.amount - c.it.payment);
         if (diff > matchTol(c.it.payment)) return;
-        const score = diff / c.it.payment + Math.abs(c.gap) * 0.002;
+        const score = diff / c.it.payment + Math.abs(c.gap) * 0.002 + (c.ord || 0) * 1e-4;
         if (!best || score < best.score) best = { items: [c], score, diff };
     });
     if (best) return best;
@@ -2745,7 +2749,7 @@ function findPaymentMatch(entry, taken) {
             const sum = items.reduce((s, c) => s + c.it.payment, 0);
             const diff = Math.abs(entry.amount - sum);
             if (diff > matchTol(sum)) continue;
-            const score = diff / sum + items.reduce((s, c) => s + Math.abs(c.gap), 0) * 0.002 + items.length * 0.01;
+            const score = diff / sum + items.reduce((s, c) => s + Math.abs(c.gap) * 0.002 + (c.ord || 0) * 1e-4, 0) + items.length * 0.01;
             if (!best || score < best.score) best = { items, score, diff };
         }
     }
@@ -2755,18 +2759,27 @@ function findPaymentMatch(entry, taken) {
 function loanImportPayments() {
     const ta = document.getElementById('loan-import-text');
     const { out, bad } = parsePaymentLines(ta.value);
-    if (!out.length) { alert('날짜와 금액을 찾지 못했어요.\n예) 12/16 81,362'); return; }
-    out.sort((a, b) => a.date.localeCompare(b.date));
+    if (!out.length) { alert('금액을 찾지 못했어요.\n예) 81,362 (날짜는 있어도 되고 없어도 돼요)'); return; }
+    // 날짜 있는 줄 먼저(날짜순), 날짜 없는 줄은 붙여넣은 순서대로
+    out.sort((a, b) => (a.date ? 0 : 1) - (b.date ? 0 : 1) || (a.date && b.date ? a.date.localeCompare(b.date) : 0));
     const taken = new Set(), results = [];
+    const today = todayStr();
     out.forEach(e => {
         const m = findPaymentMatch(e, taken);
-        if (m) m.items.forEach(c => taken.add(c.key));
+        if (m) {
+            m.items.forEach(c => taken.add(c.key));
+            if (!e.date) {   // 날짜 없이 넣었으면 그 회차 예정일을 낸 날로 (미래면 오늘)
+                const due = fmtDate(new Date(Math.max(...m.items.map(c => c.it.payDate.getTime()))));
+                e.date = due > today ? today : due;
+                e.guessed = true;
+            }
+        }
         results.push({ e, m });
     });
     const md = s => `${Number(s.slice(5, 7))}/${Number(s.slice(8))}`;
     const lines = results.map(({ e, m }) => {
-        if (!m) return `❓ ${md(e.date)} ${fmtMoney(e.amount)} → 맞는 납부를 못 찾았어요`;
-        return `✅ ${md(e.date)} ${fmtMoney(e.amount)} → ` + m.items.map(c => {
+        if (!m) return `❓ ${e.date ? md(e.date) + ' ' : ''}${fmtMoney(e.amount)} → 맞는 납부를 못 찾았어요`;
+        return `✅ ${e.guessed ? '' : md(e.date) + ' '}${fmtMoney(e.amount)} → ` + m.items.map(c => {
             const due = `${c.it.payDate.getMonth() + 1}/${c.it.payDate.getDate()}`;
             return `${c.loan.name} ${due}분${c.gap > 0 ? `(${c.gap}일 늦게)` : ''}`;
         }).join(' + ');
