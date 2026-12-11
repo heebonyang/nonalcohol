@@ -334,10 +334,6 @@
         #app-jk .trash-over { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
         #app-jk .trash-over span { font-size: 0.72rem; font-weight: 700; color: #fff; background: var(--bad); border-radius: 999px; padding: 3px 9px; }
         #app-jk .trash-status { margin-top: 10px; font-size: 0.84rem; font-weight: 600; color: var(--ink-2); line-height: 1.45; }
-        #app-jk .rules { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-2); }
-        #app-jk .rules-title { font-size: 0.78rem; font-weight: 700; color: var(--ink-2); margin-bottom: 6px; }
-        #app-jk .rules-list { padding-left: 18px; font-size: 0.8rem; color: var(--ink-2); line-height: 1.65; }
-        #app-jk .rules-list b { color: var(--ink); }
         #app-jk .trash-use-btn {
             width: 100%; height: 40px; margin-top: 8px; border: none; border-radius: 12px;
             background: transparent; color: var(--ink-3); font-size: 0.84rem; font-weight: 600;
@@ -901,10 +897,6 @@
             <div class="trash-slots" id="jk-trash-slots"></div>
             <div class="trash-over" id="jk-trash-over"></div>
             <div class="trash-status" id="jk-trash-status"></div>
-            <div class="rules">
-                <div class="rules-title">📜 나의 다섯 줄</div>
-                <ol class="rules-list" id="jk-rules"></ol>
-            </div>
             <button class="trash-use-btn" id="trash-use-btn" onclick="jk_useTrash()">, 쉼표 찍기</button>
             </div>
         </div>
@@ -1276,15 +1268,8 @@ const JK_PROJECT = Object.freeze({
     days:    100,            // Day 100 = 2027-03-23 (화)
     concert: '2027-03-27',   // 부산 공연 (토)
 });
-// ── 쉼표 규칙 (고정, 앱에서 수정 불가) ──
+// ── 쉼표 규칙 (고정, 앱에서 수정 불가): 100일 동안 5개 · 이틀 연달아 금지 · 6번째부터 '초과' · 기록은 지우지 않음 ──
 const JK_TRASH = Object.freeze({ slots: 5, successDays: 95 });
-const JK_RULES = Object.freeze([
-    '<b>목표</b>: 100일 중 95일 이상 금주 (쉼표 5개 이내)',
-    '<b>쉼표</b>: 술도 라이브도 함께 쉬는 날, 100일 동안 5개',
-    '<b>연이틀 금지</b>: 쉼표는 이틀 연달아 찍지 않음',
-    '<b>초과 시</b>: 6번째부터는 "초과 1"로 적고 항해는 계속함',
-    '<b>기록</b>: 정직하게 적고, 어떤 기록도 지우지 않음',
-]);
 function jkEndStr() { return jkYmd(jkAdd(jkDate(JK_PROJECT.start), JK_PROJECT.days - 1)); }
 // 프로젝트 기간 안에서 찍은 쉼표 (날짜순) + 몇 번째인지·초과인지·연속인지
 function jkTrashUses() {
@@ -1402,7 +1387,6 @@ function jk_renderTrash() {
     else statusEl.textContent = `쉼표 ${JK_TRASH.slots - used}개 남았어요. 남은 날을 다 지키면 ${JK_PROJECT.days - used}일 금주로 성공이에요.`;
     if (consec) statusEl.textContent += ' ⚠️ 이틀 연달아 찍은 쉼표가 있어요.';
 
-    document.getElementById('jk-rules').innerHTML = JK_RULES.map(r => `<li>${r}</li>`).join('');
 }
 
 function jk_renderTable() {
