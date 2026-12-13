@@ -189,68 +189,6 @@
         body.pre-start .lv-goal-btn:not(.rs-goal-btn) { pointer-events: none; opacity: 0.4; }
         body.pre-start #app-jk .jk-missing { display: none; }
 
-        /* ⛵ 출항 준비 — 받은 CSS를 앱 색·글꼴에 맞춤 (.voyage 아래로만) */
-        .voyage {
-            --v-surface: var(--surface); --v-fg: var(--ink); --v-muted: var(--ink-3); --v-line: var(--line-2); --v-accent: #1d4e6e;
-            color: var(--v-fg); word-break: keep-all; overflow-wrap: anywhere;
-        }
-        @media (prefers-color-scheme: dark) { .voyage { --v-accent: #7fb6d8; --v-on-accent: #13232e; } }
-        .voyage * { box-sizing: border-box; }
-        .voyage h2 { margin: 0; font: 700 1.7rem/1.15 var(--serif); letter-spacing: -0.02em; }
-        .voyage .v-sub { margin: 4px 0 0; color: var(--v-muted); font-size: 0.82rem; }
-        .voyage .v-progress { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
-        .voyage .v-track { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
-        .voyage .v-bar { height: 100%; width: 0; background: var(--v-accent); border-radius: 999px; transition: width .25s ease; }
-        .voyage .v-count { font-weight: 700; font-size: .9rem; color: var(--v-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
-        .voyage .v-add { display: flex; gap: 8px; margin-top: 18px; }
-        .voyage .v-add input {
-            flex: 1; min-width: 0; min-height: 46px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--v-fg);
-            background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); outline: none;
-        }
-        .voyage .v-add input:focus { border-color: var(--v-accent); background: var(--surface); }
-        .voyage .v-add button {
-            flex: none; min-height: 46px; padding: 0 18px; border: 0; border-radius: var(--radius-sm); cursor: pointer;
-            background: var(--v-accent); color: var(--v-on-accent, #fff); font: 700 .92rem/1 var(--sans);
-        }
-        .voyage :focus-visible { outline: 2px solid var(--v-accent); outline-offset: 2px; }
-        .voyage .v-list { list-style: none; margin: 12px 0 0; padding: 0; }
-        .voyage .v-list li { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--v-line); }
-        .voyage .v-list li:last-child { border-bottom: none; }
-        .voyage .v-item { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 12px; padding: 12px 2px; cursor: pointer; font-size: 0.9rem; line-height: 1.45; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-        .voyage .v-box {
-            flex: none; width: 21px; height: 21px; margin-top: 0; border-radius: 6px; border: 1.5px solid var(--line);
-            display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800; color: #fff; background: var(--surface);
-        }
-        .voyage .v-item.v-done .v-box { background: var(--v-accent); border-color: var(--v-accent); color: var(--v-on-accent, #fff); }
-        .voyage .v-handle { flex: none; width: 22px; align-self: stretch; display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: 0.9rem; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
-        .voyage .v-list li.v-dragging { background: var(--surface-2); border-radius: 10px; box-shadow: 0 6px 16px rgba(0,0,0,0.12); position: relative; z-index: 1; }
-        .voyage .v-list li.v-dragging .v-handle { color: var(--v-accent); cursor: grabbing; }
-        .voyage .v-item.v-done .v-text { color: var(--v-muted); text-decoration: line-through; }
-        .voyage .v-edit { flex: 1; min-width: 0; margin: 6px 0; height: 40px; padding: 0 10px; border: 1.5px solid var(--v-accent); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.9rem; outline: none; }
-        .voyage .v-item { -webkit-touch-callout: none; transition: background .15s; border-radius: 10px; }
-        .voyage .v-item.v-pressing { background: var(--surface-3); }
-        .voyage .v-remove { flex: none; width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; cursor: pointer; color: var(--v-muted); font-size: 1.2rem; line-height: 1; }
-        .voyage .v-remove:hover { color: var(--v-fg); background: var(--surface-3); }
-        .voyage .v-empty { margin: 16px 0 0; color: var(--v-muted); font-size: 0.86rem; }
-        .voyage .v-undo { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 0.8rem; }
-        .voyage .v-undo[hidden] { display: none; }
-        .voyage .v-undo-btn { flex: none; border: none; background: none; color: #f6c38b; font-weight: 800; font-size: 0.8rem; padding: 2px 4px; cursor: pointer; }
-        .voyage .v-trash { margin-top: 14px; border-top: 1px solid var(--v-line); }
-        .voyage .v-trash[hidden] { display: none; }
-        .voyage .v-trash-toggle { display: flex; width: 100%; justify-content: space-between; align-items: center; border: none; background: none; padding: 12px 2px 10px; color: var(--ink-3); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-        .voyage .v-trash-toggle b { color: var(--ink-2); }
-        .voyage .v-trash-list { list-style: none; margin: 0; padding: 0; }
-        .voyage .v-trash-list li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--v-line); }
-        .voyage .v-trash-text { flex: 1; min-width: 0; font-size: 0.82rem; color: var(--ink-3); text-decoration: line-through; }
-        .voyage .v-trash-text small { margin-left: 6px; font-size: 0.68rem; text-decoration: none; display: inline-block; }
-        .voyage .v-trash-back, .voyage .v-trash-del, .voyage .v-trash-empty { flex: none; border: none; border-radius: 999px; height: 28px; padding: 0 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
-        .voyage .v-trash-back { background: var(--surface-3); color: var(--ink-2); }
-        .voyage .v-trash-del, .voyage .v-trash-empty { background: var(--bad-soft); color: var(--bad); }
-        .voyage .v-trash-foot { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 4px; font-size: 0.7rem; color: var(--ink-3); }
-        @media (prefers-reduced-motion: reduce) { .voyage .v-bar { transition: none; } }
-        #app-vy .voyage-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 16px 10px; margin-bottom: 12px; }
-        #app-vy { padding: calc(env(safe-area-inset-top) + 20px) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
-
         .app-section { display: none; }
         .app-section.active { display: block; animation: fade-in 0.25s ease; }
         @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
@@ -829,17 +767,9 @@
 
 <!-- ══ 메인 탭 내비게이션 ══ -->
 <nav class="main-nav">
-    <button class="main-tab" data-app="vy" onclick="switchApp('vy', this)"><span class="tab-ico">⛵</span><span>출항 준비</span></button>
     <button class="main-tab active" data-app="jk" onclick="switchApp('jk', this)"><span class="tab-ico">🌊</span><span>Day 100</span></button>
     <button class="main-tab" data-app="gk" onclick="switchApp('gk', this)"><span class="tab-ico">💰</span><span>가계부</span></button>
 </nav>
-
-<!-- ══ 출항 준비 ══ -->
-<div id="app-vy" class="app-section">
-    <div class="container">
-        <div class="card voyage-card"><div id="voyage-root"></div></div>
-    </div>
-</div>
 
 <!-- ══ 금주 앱 ══ -->
 <div id="app-jk" class="app-section active">
@@ -1331,7 +1261,7 @@ function jk_updateSoberCounter() {
     if (day < 1) {                       // 시작 전
         countElem.textContent = `D-${1 - day}`;
         textElem.textContent  = `${start.getMonth() + 1}월 ${start.getDate()}일 시작`;
-        legendL = '0 / 100일'; legendR = '출항 준비 중';
+        legendL = '0 / 100일'; legendR = '출항 전';
     } else if (day <= JK_PROJECT.days) { // 진행 중
         countElem.textContent = day;
         textElem.textContent  = '일째';
@@ -1562,335 +1492,6 @@ window.jk_useTrash     = jk_useTrash;
 window.jk_pickDate     = (d) => { const el = document.getElementById('targetDate'); el.value = d; jk_resetInputs(); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 
 // ═══════════════════════════════════
-// ═══════════════════════════════════
-// ── ⛵ 출항 준비 (12/14 출항 전까지 쓰는 체크리스트) ──
-// ═══════════════════════════════════
-// 저장: Firestore voyage/main { items: [{id, text, done}] } — 금주·가계부와 같은 실시간 동기화(syncStore/persist)
-// 출항(12/14 0시)이 시작되면 탭이 사라지고, 저장도 막힘 (기록은 남음)
-const VY_MAIN_REF = doc(db, 'voyage', 'main');
-const VY_DOC_REF = TEST_MODE ? doc(db, 'voyage', 'test') : VY_MAIN_REF;
-let D_vy = { items: [], trash: [] };   // trash: 휴지통 [{id, text, done, deletedAt}]
-const VY_SEED = [
-    { id: 'cmwbr02oz4am', text: '현대해상 문답 작성', done: false },
-    { id: 'cmwk831ubxc1', text: '보정플러그인 해지하고 비됴클래스 링크로 다시 구매하기', done: false },
-    { id: 'cmwkghu2z462', text: '프리미어프로 구독 관리 및 무료 버젼 써보기', done: false },
-    { id: 'cmwltxkv3jiz', text: '음식물쓰레기 버리기', done: false },
-    { id: 'cmwrbes172pg', text: '실내 운동화 구매 및 복싱 등록', done: false },
-    { id: 'cmwrce6oodnc', text: '조병찬 선생님 전화', done: false },
-    { id: 'cmwrcefv2h0u', text: '쇼핑 - 아이폰 케이스', done: false },
-    { id: 'cmwrcete522p', text: '에버노트 구독 취소 확인', done: false },
-    { id: 'cmwrcsxdrtfh', text: '고독한 음감회 일정 확인 및 계획', done: false },
-    { id: 'cmwrcx60vokg', text: '관리비 확인 및 납부', done: false },
-    { id: 'cmwrcxtkp2he', text: '고독한 음감회 1, 2화, 3화 롱폼/숏폼 편집 및 업로드 - 숏츠 기능 사용해보기', done: false },
-    { id: 'cmwrczo2biiw', text: 'gta 6 구매 - 영어 공부 계획', done: false },
-    { id: 'cmwrdg72663q', text: '라이브 아카이브 구도 잡고 자작곡 커버 영상 촬영 및 녹음', done: false },
-    { id: 'cmwrdvatjri7', text: '통신비, 넷플릭스 구독 계좌 셋팅 등 다시 하기 - 통장 나누기', done: false },
-    { id: 'cmwrfgw9922y', text: '레진 세미나 듣기 전 질문 목록 작성하기', done: false },
-    { id: 'cmwufc3wu6eh', text: '세탁망, 분리수거 비닐봉지 쿠팡', done: false },
-    { id: 'cmwyjmeg7yg', text: '비행기표, 숙소 예약', done: false },
-];
-function voyageOpen() { return todayStr() < JK_PROJECT.start; }   // 출항 전에만 사용
-
-/* 출항 준비 — mountVoyage(root, storage): 받은 코드 그대로 (storage만 이 앱의 Firestore에 연결) */
-function mountVoyage(root, storage) {
-    let items = [];
-    let lastTapAt = 0;   // 목록 전체에서 공유: 탭 직후 다른 줄로 새는 click 막기
-    let editing = null;  // 수정 중인 항목 id (그동안 목록을 다시 그리지 않음)
-    root.classList.add('voyage');
-    root.innerHTML = `
-    <h2>출항 준비</h2>
-    <p class="v-sub">100일 항해를 준비하는 기간 · 길게 누르면 수정</p>
-    <div class="v-progress">
-      <div class="v-track" aria-hidden="true"><div class="v-bar"></div></div>
-      <span class="v-count" aria-live="polite">0 / 0</span>
-    </div>
-    <form class="v-add">
-      <input type="text" placeholder="준비할 일" aria-label="준비할 일 추가" autocomplete="off" maxlength="200">
-      <button type="submit">추가</button>
-    </form>
-    <ul class="v-list"></ul>
-    <p class="v-empty">아직 준비할 일이 없어요.</p>
-    <div class="v-undo" hidden><span class="v-undo-text"></span><button type="button" class="v-undo-btn">되돌리기</button></div>
-    <div class="v-trash" hidden>
-      <button type="button" class="v-trash-toggle"><span>🗑 휴지통 <b class="v-trash-n">0</b></span><span class="v-trash-chev">▾</span></button>
-      <div class="v-trash-body" hidden>
-        <ul class="v-trash-list"></ul>
-        <div class="v-trash-foot"><span></span><button type="button" class="v-trash-empty">비우기</button></div>
-      </div>
-    </div>`;
-    const $ = sel => root.querySelector(sel);
-    const valid = list => (Array.isArray(list) ? list : [])
-        .filter(i => i && typeof i.id === 'string' && typeof i.text === 'string')
-        .map(i => ({ id: i.id, text: i.text, done: !!i.done }));
-    function commit() {
-        render();
-        Promise.resolve(storage.save(items.map(i => ({ ...i })))).catch(err => console.error('출항 준비 저장 실패', err));
-    }
-    function render() {
-        if (editing) return;
-        const ordered = [...items.filter(i => !i.done), ...items.filter(i => i.done)];
-        $('.v-list').replaceChildren(...ordered.map(row));
-        const n = items.filter(i => i.done).length;
-        $('.v-count').textContent = n + ' / ' + items.length;
-        $('.v-bar').style.width = (items.length ? n / items.length * 100 : 0) + '%';
-        $('.v-empty').hidden = items.length > 0;
-    }
-    function row(item) {
-        const li = document.createElement('li');
-        li.dataset.id = item.id;
-        const handle = document.createElement('span');
-        handle.className = 'v-handle';
-        handle.textContent = '⠿';
-        handle.setAttribute('aria-hidden', 'true');
-        // 줄 전체가 체크 버튼 (작은 체크박스를 정확히 누르지 않아도 됨)
-        const label = document.createElement('div');
-        label.className = 'v-item' + (item.done ? ' v-done' : '');
-        label.setAttribute('role', 'checkbox');
-        label.setAttribute('aria-checked', String(item.done));
-        label.tabIndex = 0;
-        const box = document.createElement('span');
-        box.className = 'v-box';
-        box.textContent = item.done ? '✓' : '';
-        const toggle = () => { item.done = !item.done; commit(); };
-        // 손가락을 뗄 때 체크 (click이 빠지는 기기에서도 확실하게). 끌거나 스크롤하면 체크 안 함
-        // 0.5초 길게 누르면 글자 수정
-        let down = null;
-        label.addEventListener('pointerdown', e => {
-            down = { x: e.clientX, y: e.clientY, id: e.pointerId, long: false };
-            // 0.5초가 지나면 표시만 하고, 손을 뗄 때 수정 시작 (iPhone은 손 뗄 때여야 키보드가 올라옴)
-            down.timer = setTimeout(() => { if (down) { down.long = true; label.classList.add('v-pressing'); if (navigator.vibrate) navigator.vibrate(15); } }, 500);
-        });
-        label.addEventListener('pointermove', e => {
-            if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) { clearTimeout(down.timer); down.long = false; label.classList.remove('v-pressing'); }
-        });
-        label.addEventListener('pointercancel', () => { if (down) clearTimeout(down.timer); down = null; label.classList.remove('v-pressing'); });
-        label.addEventListener('contextmenu', e => e.preventDefault());
-        label.addEventListener('pointerup', e => {
-            if (!down || down.id !== e.pointerId) return;
-            clearTimeout(down.timer);
-            const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), long = down.long;
-            down = null;
-            label.classList.remove('v-pressing');
-            if (long) { lastTapAt = Date.now(); if (moved <= 10) startEdit(li, item); return; }
-            if (moved > 10) return;
-            lastTapAt = Date.now();
-            toggle();
-        });
-        // 포인터 이벤트가 없는 경우 대비. 방금 손가락으로 체크했으면(목록이 바뀐 뒤 따라오는 click) 무시
-        label.addEventListener('click', () => { if (Date.now() - lastTapAt > 700) toggle(); });
-        label.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
-        const text = document.createElement('span');
-        text.className = 'v-text';
-        text.textContent = item.text;
-        label.append(box, text);
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.className = 'v-remove';
-        remove.textContent = '×';
-        remove.setAttribute('aria-label', item.text + ' 지우기');
-        remove.addEventListener('click', () => {
-            const pos = items.indexOf(item);
-            items = items.filter(i => i !== item);
-            render();
-            if (storage.trash) {   // 휴지통으로 옮기고, 잠깐 '되돌리기'를 보여줌
-                storage.trash(item, items.map(i => ({ ...i })), pos);
-                showUndo(item);
-            } else commit();
-        });
-        li.append(handle, label, remove);
-        return li;
-    }
-    // 글자 수정: 줄이 입력칸으로 바뀜. Enter·다른 곳 누르면 저장, Esc는 취소, 비우면 그대로
-    function startEdit(li, item) {
-        if (editing) return;
-        editing = item.id;
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'v-edit';
-        input.value = item.text;
-        input.maxLength = 200;
-        input.setAttribute('aria-label', '할 일 수정');
-        li.querySelector('.v-item').replaceWith(input);
-        li.querySelector('.v-remove').hidden = true;
-        let done = false;
-        const finish = save => {
-            if (done) return;
-            done = true;
-            editing = null;
-            const text = input.value.trim().slice(0, 200);
-            const cur = items.find(i => i.id === item.id);
-            if (save && cur && text && text !== cur.text) { cur.text = text; commit(); }
-            else render();
-        };
-        input.addEventListener('keydown', e => {
-            if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); finish(true); }
-            else if (e.key === 'Escape') finish(false);
-        });
-        input.addEventListener('blur', () => finish(true));
-        input.focus();
-        input.setSelectionRange(input.value.length, input.value.length);
-    }
-
-    // ⠿ 손잡이로 순서 바꾸기 (마우스·터치 공통). 놓으면 그 순서로 저장
-    let drag = null;
-    const list = root.querySelector('.v-list');
-    list.addEventListener('pointerdown', e => {
-        const h = e.target.closest('.v-handle');
-        if (!h) return;
-        e.preventDefault();
-        const li = h.closest('li');
-        li.classList.add('v-dragging');
-        try { list.setPointerCapture(e.pointerId); } catch (_) {}
-        drag = { li, pointerId: e.pointerId };
-        if (navigator.vibrate) navigator.vibrate(10);
-    });
-    list.addEventListener('pointermove', e => {
-        if (!drag || e.pointerId !== drag.pointerId) return;
-        e.preventDefault();
-        const over = document.elementFromPoint(e.clientX, e.clientY);
-        const target = over && over.closest('.v-list li');
-        if (!target || target === drag.li) return;
-        const r = target.getBoundingClientRect();
-        if (e.clientY > r.top + r.height / 2) { if (target.nextElementSibling !== drag.li) target.after(drag.li); }
-        else if (target.previousElementSibling !== drag.li) target.before(drag.li);
-    });
-    const dragEnd = e => {
-        if (!drag || e.pointerId !== drag.pointerId) return;
-        drag.li.classList.remove('v-dragging');
-        drag = null;
-        const ids = [...list.children].map(li => li.dataset.id);
-        const byId = Object.fromEntries(items.map(i => [i.id, i]));
-        const next = ids.map(id => byId[id]).filter(Boolean);
-        if (next.length === items.length && next.some((it, k) => it !== items[k])) { items = next; commit(); }
-        else render();
-    };
-    list.addEventListener('pointerup', dragEnd);
-    list.addEventListener('pointercancel', dragEnd);
-    $('.v-add').addEventListener('submit', e => {
-        e.preventDefault();
-        const field = $('.v-add input');
-        const text = field.value.trim();
-        if (!text) return;
-        items.push({ id: 'i' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), text: text.slice(0, 200), done: false });
-        field.value = '';
-        commit();
-    });
-    render();
-    // ── 휴지통 ──
-    let trash = [];
-    const trashBox = root.querySelector('.v-trash'), trashBody = root.querySelector('.v-trash-body');
-    root.querySelector('.v-trash-toggle').addEventListener('click', () => {
-        trashBody.hidden = !trashBody.hidden;
-        root.querySelector('.v-trash-chev').textContent = trashBody.hidden ? '▾' : '▴';
-    });
-    root.querySelector('.v-trash-empty').addEventListener('click', () => {
-        if (!trash.length || !confirm(`휴지통의 ${trash.length}개를 완전히 지울까요?`)) return;
-        storage.purge && storage.purge(null);
-    });
-    function renderTrash() {
-        trashBox.hidden = trash.length === 0;
-        root.querySelector('.v-trash-n').textContent = trash.length;
-        const md = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
-        root.querySelector('.v-trash-list').replaceChildren(...[...trash].sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0)).map(t => {
-            const li = document.createElement('li');
-            const text = document.createElement('span');
-            text.className = 'v-trash-text';
-            text.textContent = t.text;
-            const when = document.createElement('small');
-            when.textContent = t.deletedAt ? md(t.deletedAt) + ' 지움' : '';
-            text.append(when);
-            const back = document.createElement('button');
-            back.type = 'button'; back.className = 'v-trash-back'; back.textContent = '되돌리기';
-            back.addEventListener('click', () => storage.restore && storage.restore(t.id));
-            const del = document.createElement('button');
-            del.type = 'button'; del.className = 'v-trash-del'; del.textContent = '완전 삭제';
-            del.addEventListener('click', () => { if (confirm(`'${t.text}'을(를) 완전히 지울까요?`)) storage.purge && storage.purge(t.id); });
-            li.append(text, back, del);
-            return li;
-        }));
-    }
-    let undoTimer = null;
-    function showUndo(item) {
-        const box = root.querySelector('.v-undo');
-        root.querySelector('.v-undo-text').textContent = `'${item.text.length > 18 ? item.text.slice(0, 18) + '…' : item.text}' 휴지통으로 옮겼어요`;
-        box.hidden = false;
-        root.querySelector('.v-undo-btn').onclick = () => { box.hidden = true; storage.restore && storage.restore(item.id); };
-        clearTimeout(undoTimer);
-        undoTimer = setTimeout(() => { box.hidden = true; }, 6000);
-    }
-
-    Promise.resolve(storage.load()).then(list => { items = valid(list); render(); });
-    const unsubscribe = storage.subscribe ? storage.subscribe((list, tr) => { items = valid(list); trash = valid(tr).map((t, k) => ({ ...t, deletedAt: (tr[k] || {}).deletedAt })); render(); renderTrash(); }) : null;
-    return () => { if (typeof unsubscribe === 'function') unsubscribe(); root.replaceChildren(); };
-}
-
-// 이 앱의 저장소(Firestore 실시간 동기화)에 연결
-const _vyListeners = new Set();
-const voyageStorage = {
-    load() { return (D_vy.items || []).map(i => ({ ...i })); },
-    save(items) {
-        if (!voyageOpen()) { syncToast('⛵ 출항이 시작돼서 출항 준비는 닫혔어요'); _vyNotify(); return; }
-        D_vy = { ...D_vy, items };
-        persist(SYNC.vy, D_vy);
-    },
-    subscribe(cb) { _vyListeners.add(cb); return () => _vyListeners.delete(cb); },
-    // × → 휴지통으로 (지운 시각과 함께)
-    trash(item, items, pos) {
-        if (!voyageOpen()) { _vyNotify(); return; }
-        const trash = [...(D_vy.trash || []).filter(t => t.id !== item.id), { id: item.id, text: item.text, done: !!item.done, deletedAt: Date.now(), pos: pos >= 0 ? pos : null }];
-        D_vy = { ...D_vy, items, trash };
-        persist(SYNC.vy, D_vy);
-    },
-    // 휴지통 → 원래 자리로 되돌리기 (자리를 모르면 맨 아래)
-    restore(id) {
-        if (!voyageOpen()) { _vyNotify(); return; }
-        const t = (D_vy.trash || []).find(x => x.id === id);
-        if (!t) return;
-        const list = (D_vy.items || []).filter(i => i.id !== id);
-        const at = t.pos != null ? Math.min(t.pos, list.length) : list.length;
-        list.splice(at, 0, { id: t.id, text: t.text, done: !!t.done });
-        D_vy = { ...D_vy, trash: D_vy.trash.filter(x => x.id !== id), items: list };
-        persist(SYNC.vy, D_vy);
-    },
-    // 완전 삭제 (id 없으면 휴지통 비우기)
-    purge(id) {
-        if (!voyageOpen()) { _vyNotify(); return; }
-        D_vy = { ...D_vy, trash: id ? (D_vy.trash || []).filter(x => x.id !== id) : [] };
-        persist(SYNC.vy, D_vy);
-    },
-};
-function _vyNotify() { _vyListeners.forEach(cb => cb(D_vy.items || [], D_vy.trash || [])); }
-let _vySeeded = false;
-function renderVoyage() {
-    const st = SYNC.vy;
-    // 처음 한 번만: 서버에 출항 준비 목록이 아예 없으면 받은 17개를 넣음
-    if (st && st.ready && st.fromServer && !st.exists && !_vySeeded && voyageOpen()) {
-        _vySeeded = true;
-        D_vy = { items: VY_SEED.map(i => ({ ...i })) };
-        persist(st, D_vy);
-    }
-    // 출항 전야제 칸을 없애면서 남은 기록도 정리 (한 번)
-    if (st && st.ready && st.fromServer && 'buys' in D_vy && voyageOpen()) {
-        const { buys, ...rest } = D_vy;
-        D_vy = rest;
-        persist(st, D_vy);
-    }
-    _vyNotify();
-    applyVoyageGate();
-}
-
-
-// 출항(12/14 0시) 후: 출항 준비 탭을 아예 없앰, 보고 있었다면 금주 탭으로
-function applyVoyageGate() {
-    const open = voyageOpen();
-    const tab = document.querySelector('.main-tab[data-app="vy"]');
-    if (!tab) return;
-    tab.style.display = open ? '' : 'none';
-    if (!open && document.getElementById('app-vy').classList.contains('active')) {
-        switchApp('jk', document.querySelector('.main-tab[data-app="jk"]'));
-    }
-}
-
 // ── 가계부 앱 (gk) ──
 // ═══════════════════════════════════
 const GK_MAIN_REF = doc(db, 'budget', 'main');
@@ -2007,7 +1608,7 @@ function rsEditGoal() {
 }
 Object.assign(window, { rsToggle, rsSave, rsDel, rsAdd, rsEditGoal });
 
-// 2026-11-28: 그동안 넣은 마통 입력(잔액 기록·잔액·기준일·납부 기록·월 납부액)을 한 번 비움 → 이제 출항 준비 탭에서 새로 넣은 값이 출발점 (이자율은 유지)
+// 2026-11-28: 그동안 넣은 마통 입력(잔액 기록·잔액·기준일·납부 기록·월 납부액)을 한 번 비움 → 이후 새로 넣은 값이 출발점 (이자율은 유지)
 const OD_RESET_ID = '2026-11-28';
 function odResetOnce() {
     const st = SYNC.gk;
@@ -2150,7 +1751,7 @@ async function maybeDailyBackup() {
         const ref = doc(db, 'backups', today);
         const snap = await getDoc(ref);
         if (!snap.exists()) {
-            await setDoc(ref, { at: Date.now(), budget: JSON.parse(JSON.stringify(D)), challenge: JSON.parse(JSON.stringify(D_jk)), voyage: JSON.parse(JSON.stringify(D_vy)) });
+            await setDoc(ref, { at: Date.now(), budget: JSON.parse(JSON.stringify(D)), challenge: JSON.parse(JSON.stringify(D_jk)) });
         }
         const all = await getDocs(collection(db, 'backups'));
         const ids = all.docs.map(d => d.id).sort();
@@ -2199,7 +1800,7 @@ function restoreFolds() {
 
 // ── 🧪 테스트 모드: 실제 데이터를 복사한 테스트 전용 공간에서만 기록 ──
 async function testCopyFromMain(force) {
-    for (const [mainRef, testRef] of [[JK_MAIN_REF, JK_DOC_REF], [GK_MAIN_REF, GK_DOC_REF], [VY_MAIN_REF, VY_DOC_REF]]) {
+    for (const [mainRef, testRef] of [[JK_MAIN_REF, JK_DOC_REF], [GK_MAIN_REF, GK_DOC_REF]]) {
         if (!force && (await getDoc(testRef)).exists()) continue;
         const m = await getDoc(mainRef);
         await setDoc(testRef, m.exists() ? m.data() : {});
@@ -2224,7 +1825,6 @@ let _renderedDay = '';
 function refreshForToday(force = false) {
     const today = todayStr();
     document.body.classList.toggle('pre-start', preStart());
-    if (typeof applyVoyageGate === 'function') applyVoyageGate();
     if (!force && today === _renderedDay) return;
     const prev = _renderedDay;
     _renderedDay = today;
@@ -2270,7 +1870,7 @@ function restoreTabs() {
     let main = null, sub = null;
     try { main = localStorage.getItem('tab:main'); sub = localStorage.getItem('tab:gk'); } catch (e) {}
     if (sub && ['living', 'reserve', 'subscription', 'loan'].includes(sub)) showTab(sub);
-    if (main === 'gk' || (main === 'vy' && voyageOpen())) {
+    if (main === 'gk') {
         document.querySelectorAll('.app-section').forEach(el => el.classList.toggle('active', el.id === 'app-' + main));
         document.querySelectorAll('.main-tab').forEach(el => el.classList.toggle('active', el.dataset.app === main));
     }
@@ -3586,11 +3186,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     syncUi();
 
     if (TEST_MODE) await testSetup();
-    mountVoyage(document.getElementById('voyage-root'), voyageStorage);
-    syncStore('vy', VY_DOC_REF, {
-        apply: data => { D_vy = { items: [], trash: [], ...data }; },
-        render: () => renderVoyage(),
-    });
     syncStore('jk', JK_DOC_REF, {
         apply: data => { D_jk = { records: [], lives: {}, ...data }; },
         render: () => jk_renderTable(),
