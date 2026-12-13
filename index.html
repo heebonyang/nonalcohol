@@ -1632,11 +1632,16 @@ const SYNC = {};
 function syncStore(name, ref, { apply, render }) {
     const st = { name, ref, ready: false, exists: false, failed: false, fromServer: false, synced: {}, pending: 0 };
     SYNC[name] = st;
-    onSnapshot(ref, snap => {
+    // includeMetadataChanges: 기기에 저장된 내용과 서버 내용이 같아도 '서버에서 확인됨' 알림을 받음
+    // (없으면 다시 열 때마다 fromServer가 false로 남아 자동 백업이 안 됨)
+    onSnapshot(ref, { includeMetadataChanges: true }, snap => {
         // 기기 캐시에 아직 없으면(처음 여는 기기) 서버 응답을 기다림
         if (!snap.exists() && snap.metadata.fromCache) return;
         const data = snap.exists() ? snap.data() : {};
         st.exists = snap.exists();
+        if (!snap.metadata.fromCache) st.fromServer = true;
+        // 내용은 그대로고 상태(서버 확인·저장 완료)만 바뀐 알림이면 다시 그리지 않음
+        if (st.ready && JSON.stringify(data) === st.lastJson) { syncUi(); maybeDailyBackup(); return; }
         st.synced = {};
         Object.keys(data).forEach(k => { st.synced[k] = JSON.stringify(data[k]); });
         st.ready = true; st.failed = false;
@@ -1825,6 +1830,7 @@ let _renderedDay = '';
 function refreshForToday(force = false) {
     const today = todayStr();
     document.body.classList.toggle('pre-start', preStart());
+    maybeDailyBackup();   // 앱을 켜 둔 채 날짜가 바뀌어도 그날 백업
     if (!force && today === _renderedDay) return;
     const prev = _renderedDay;
     _renderedDay = today;
