@@ -184,7 +184,7 @@
         .fold.open > .fold-toggle .chev, .fold.open > * > .fold-toggle .chev { transform: rotate(180deg); }
         .fold-more { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-2); }
 
-        /* 🔒 12/14 전: 금주·마통·생활비 입력만 잠금 (학자금·구독은 그대로) */
+        /* 🔒 12/14 전: 금주·생활비 입력만 잠금 (학자금·구독은 그대로) */
         body.pre-start #app-jk .input-card .form-grid, body.pre-start #trash-use-btn, body.pre-start #app-jk .live-btns,
         body.pre-start .lv-goal-btn:not(.rs-goal-btn) { pointer-events: none; opacity: 0.4; }
         body.pre-start #app-jk .jk-missing { display: none; }
@@ -446,50 +446,10 @@
         #app-gk .acct-btn { margin-top: 8px; height: 28px; border: none; border-radius: 999px; background: var(--surface); color: var(--ink-2); font-size: 0.72rem; font-weight: 700; }
         #app-gk .acct-real { margin-top: 10px; font-size: 0.8rem; color: var(--ink-2); }
         #app-gk .acct-real b { color: var(--ink); font-variant-numeric: tabular-nums; }
-        #app-gk .od-form-hint { font-size: 0.74rem; color: var(--ink-3); margin-bottom: 10px; line-height: 1.5; }
-        #app-gk .od-history-title { font-size: 0.74rem; font-weight: 700; color: var(--ink-3); margin-bottom: 2px; }
         #app-gk .tab-note { display: flex; align-items: center; font-size: 0.76rem; color: var(--ink-3); margin: -4px 4px 10px; }
         #app-gk .gk-tab .dot { width: 7px; height: 7px; margin-right: 5px; }
         #app-gk .form-group label .dot { margin-right: 4px; }
 
-        /* ── 1순위: 마이너스 통장 ── */
-        #app-gk .od-line { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 14px; font-size: 0.82rem; color: var(--ink-3); }
-        #app-gk .od-line b { color: var(--ink); font-variant-numeric: tabular-nums; }
-        #app-gk .od-eta:empty { display: none; }
-        #app-gk .od-edit-link { display: block; margin: 12px auto 0; border: none; background: none; padding: 4px 8px; color: var(--ink-3); font-size: 0.76rem; text-decoration: underline; text-underline-offset: 2px; }
-        #app-gk .od-more { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-2); }
-        #app-gk .od-hero.open .od-more { margin-top: 14px; }
-        #app-gk .od-hero {
-            background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-            box-shadow: var(--shadow); padding: 18px 18px 16px; margin-bottom: 14px;
-        }
-        #app-gk .od-kicker > span:first-child { display: inline-flex; align-items: center; }
-        #app-gk .od-kicker { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.78rem; color: var(--accent-text); font-weight: 700; }
-        #app-gk .od-asof { color: var(--ink-3); font-weight: 500; font-size: 0.72rem; white-space: nowrap; }
-        #app-gk .od-balance { font-size: 2.5rem; font-weight: 700; line-height: 1.1; margin-top: 8px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-        #app-gk .od-progress { margin-top: 14px; }
-        #app-gk .od-track { height: 10px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
-        #app-gk .od-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.5s ease; }
-        #app-gk .od-legend { display: flex; justify-content: space-between; gap: 8px; margin-top: 7px; font-size: 0.74rem; color: var(--ink-3); font-weight: 500; }
-        #app-gk .od-legend b { color: var(--accent-text); }
-        #app-gk .od-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
-        #app-gk .od-stat { background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 6px; text-align: center; min-width: 0; }
-        #app-gk .od-stat-label { display: block; font-size: 0.68rem; color: var(--ink-3); font-weight: 600; white-space: nowrap; }
-        #app-gk .od-stat-value { display: block; font-size: 0.92rem; font-weight: 800; margin-top: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-        #app-gk .od-eta { margin-top: 12px; font-size: 0.84rem; color: var(--ink-2); font-weight: 600; line-height: 1.45; }
-        #app-gk .od-update-btn {
-            width: 100%; height: 44px; margin-top: 12px; border: none; border-radius: 12px;
-            background: var(--accent); color: var(--accent-ink); font-size: 0.92rem; font-weight: 700;
-        }
-        #app-gk .od-update-btn.open { background: var(--surface-3); color: var(--ink-2); }
-        #app-gk .od-form { margin-top: 12px; }
-        #app-gk .od-history { margin-top: 14px; font-size: 0.78rem; color: var(--ink-3); }
-        #app-gk .od-history-row span:last-child { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; text-align: right; }
-        #app-gk .od-history-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line-2); font-variant-numeric: tabular-nums; }
-        #app-gk .od-history-row b { color: var(--ink-2); font-weight: 600; }
-        #app-gk .od-history-del { border: none; background: none; color: var(--ink-3); font-size: 0.75rem; text-decoration: underline; padding: 0 0 0 6px; }
-        #app-gk .od-next-goal { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-2); font-size: 0.78rem; color: var(--ink-3); line-height: 1.5; }
-        #app-gk .od-next-goal b { color: var(--ink-2); }
 
         /* ── 생활비 요약 카드 ── */
         /* 생활비 색 */
@@ -841,27 +801,6 @@
             <span class="page-sub" id="gk-today"></span>
         </div>
 
-        <!-- 1순위 목표: 마이너스 통장 -->
-        <div class="od-hero" id="od-hero" style="display:none">
-            <div class="od-kicker"><span><span class="dot dot-od"></span>마이너스 통장</span><span class="od-asof" id="od-asof"></span></div>
-            <div class="od-balance serif" id="od-balance">0원</div>
-            <div class="od-progress">
-                <div class="od-track"><div class="od-fill" id="od-fill"></div></div>
-                <div class="od-legend"><span id="od-pct"></span><span id="od-start"></span></div>
-            </div>
-            <div class="od-line" id="od-line"></div>
-            <div class="od-eta" id="od-eta"></div>
-            <button class="od-edit-link" id="od-update-btn" onclick="odToggleForm()">잔액 · 이자율 수정</button>
-            <div class="od-form" id="od-form" style="display:none">
-                <div class="gk-row">
-                    <div class="form-group"><label>날짜</label><input type="date" id="od-date"></div>
-                    <div class="form-group"><label>잔액 (원)</label><input type="number" id="od-amount" inputmode="numeric"></div>
-                </div>
-                <div class="form-group"><label>연 이자율 (%)</label><input type="number" id="od-rate" inputmode="decimal" step="0.001" placeholder="4.899"></div>
-                <button class="btn btn-primary" onclick="odSave()">저장</button>
-            </div>
-        </div>
-
         <div class="gk-tabs">
             <button class="gk-tab active" onclick="showTab('living')">생활비</button>
             <button class="gk-tab" onclick="showTab('reserve')">비상금</button>
@@ -1026,7 +965,6 @@
                             <option value="">선택 안 함</option>
                             <option value="annuity">원리금균등상환</option>
                             <option value="principal_equal">원금균등상환</option>
-                            <option value="overdraft">마이너스 통장</option>
                         </select>
                     </div>
                     <div class="form-group" id="loan-grace-group">
@@ -1609,18 +1547,6 @@ function rsEditGoal() {
 }
 Object.assign(window, { rsToggle, rsSave, rsDel, rsAdd, rsEditGoal });
 
-// 2026-11-28: 그동안 넣은 마통 입력(잔액 기록·잔액·기준일·납부 기록·월 납부액)을 한 번 비움 → 이후 새로 넣은 값이 출발점 (이자율은 유지)
-const OD_RESET_ID = '2026-11-28';
-function odResetOnce() {
-    const st = SYNC.gk;
-    if (!st || !st.fromServer || !st.exists || D.odResetAt === OD_RESET_ID) return;
-    D.odLog = [];
-    const loan = (D.loans || []).find(l => l.repaymentType === 'overdraft');
-    if (loan) { loan.remainingBalance = 0; loan.balanceAsOf = null; loan.completedSchedule = []; loan.monthlyPayment = 0; loan.memo = ''; }   // 이자율만 남김
-    D.odResetAt = OD_RESET_ID;
-    persist(st, D, { force: true });
-}
-
 // ═══════════════════════════════════
 // ── 데이터 보호: 실시간 동기화 · 기기 저장 · 바뀐 항목만 저장 · 자동 백업 ──
 // ═══════════════════════════════════
@@ -1660,9 +1586,9 @@ function syncStore(name, ref, { apply, render }) {
     return st;
 }
 
-// 🔒 12월 14일 0시 전에는 금주·마통·생활비 기록을 잠금 (학자금·구독은 언제든). 테스트 모드는 날짜를 옮겨서 열림
+// 🔒 12월 14일 0시 전에는 금주·생활비 기록을 잠금 (학자금·구독은 언제든). 테스트 모드는 날짜를 옮겨서 열림
 function preStart() { return todayStr() < JK_PROJECT.start; }
-const PRESTART_LOCKED = { jk: null /* 금주 전체 */, gk: ['livingLog', 'livingGoal100', 'livingCats'] };   // 마통은 지금부터 입력 가능
+const PRESTART_LOCKED = { jk: null /* 금주 전체 */, gk: ['livingLog', 'livingGoal100', 'livingCats'] };
 function preStartBlocked(st, obj) {
     if (!preStart() || !st) return false;
     const locked = PRESTART_LOCKED[st.name];
@@ -1798,7 +1724,7 @@ function toggleFold(id) {
 }
 window.toggleFold = toggleFold;
 function restoreFolds() {
-    ['fold-trash', 'fold-records', 'od-hero', 'lv-breakdown-card', 'sub-form-card', 'ln-import'].forEach(id => {
+    ['fold-trash', 'fold-records', 'lv-breakdown-card', 'sub-form-card', 'ln-import'].forEach(id => {
         const el = document.getElementById(id);
         if (el && foldOpen(id)) el.classList.add('open');
     });
@@ -1854,7 +1780,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setInterval(() => { if (document.visibilityState === 'visible') refreshForToday(); }, 60000);
 
 function renderAllGk() {
-    renderSubscriptions(); renderLoans(); renderLvCats(); renderLiving(); renderDebtHero(); renderReserve();
+    renderSubscriptions(); renderLoans(); renderLvCats(); renderLiving(); renderReserve();
 }
 
 function showTab(name) {
@@ -2192,7 +2118,6 @@ function addLoan() {
     _editingLoanId = null;
     document.getElementById('loan-form-card').style.display = 'none';
     save();
-    renderDebtHero();
     ['loan-name','loan-balance','loan-rate','loan-payday','loan-memo','loan-grace-date','loan-end-date'].forEach(id => {
         document.getElementById(id).value = '';
     });
@@ -2410,7 +2335,7 @@ function loanImportPayments() {
     });
     save();
     ta.value = '';
-    renderLoans(); renderDebtHero();
+    renderLoans();
 }
 window.loanImportPayments = loanImportPayments;
 
@@ -2431,123 +2356,6 @@ function loanNoticeComplete(id, date, principal, expectedAmount) {
 
 
 
-// ═══ 마이너스 통장 (가계부 맨 위, 1순위 목표) ═══
-// · 잔액: 은행 앱을 보고 가끔 직접 업데이트 (odLog에 날짜별로 남김)
-// · 이자율: 마통 정보(대출 데이터의 overdraft 항목)에 저장
-// · 진행률 출발점: Day 1(2026-12-14) 당일 또는 그 직전에 기록한 잔액 (카드값은 그 전에 즉시결제로 0원)
-// · 카드: 생활비 기록 때 '신용카드'에 체크한 금액을 이번 달 합계로 보여줌 (카드값은 마통에서 빠져나감)
-const OD_START = JK_PROJECT.start;
-function odLoan() { return (D.loans || []).find(l => l.repaymentType === 'overdraft') || null; }
-function odLog() {
-    if (!Array.isArray(D.odLog)) D.odLog = [];
-    return [...D.odLog].sort((a, b) => a.date.localeCompare(b.date) || (a.at || 0) - (b.at || 0));
-}
-function odCurrent() {      // 가장 최근 잔액
-    const log = odLog(), loan = odLoan();
-    const last = log[log.length - 1];
-    const fromLoan = loan ? { date: loan.balanceAsOf || '', balance: loan.remainingBalance || 0 } : null;
-    if (last && (!fromLoan || last.date >= fromLoan.date)) return last;
-    return fromLoan;
-}
-function odStartEntry() {
-    const log = odLog();
-    const before = log.filter(x => x.date <= OD_START);
-    return before.length ? before[before.length - 1] : (log.find(x => x.date > OD_START) || null);
-}
-function odMd(str) { const d = new Date(str + 'T00:00:00'); return `${d.getMonth() + 1}.${d.getDate()}`; }
-function odCardThisMonth() {
-    const ym = todayStr().slice(0, 7);
-    return (D.livingLog || []).filter(x => x.card !== false && x.date.startsWith(ym)).reduce((s, x) => s + x.amount, 0);
-}
-
-// 마통 잔액은 빚이라 앞에 − 를 붙여 보여 줌 (저장은 양수 그대로)
-const odMinus = v => (v > 0 ? '−' : '') + fmtMoney(v);
-function renderDebtHero() {
-    const hero = document.getElementById('od-hero');
-    const ub = document.getElementById('od-update-btn');
-    if (document.getElementById('od-form').style.display === 'none') ub.textContent = '잔액 · 이자율 수정';
-    const loan = odLoan();
-    if (!loan) { hero.style.display = 'none'; return; }
-    hero.style.display = '';
-    const cur = odCurrent();
-    const bal = cur ? cur.balance : 0;
-    const rate = Number(loan.interestRate) || 0;
-    document.getElementById('od-balance').textContent = odMinus(bal);
-    document.getElementById('od-asof').textContent = cur && cur.date ? `${odMd(cur.date)} 기준` : '';
-
-    // 진행률 (12/14 잔액 → 0원)
-    const start = odStartEntry();
-    const fill = document.getElementById('od-fill');
-    if (todayStr() < OD_START || !start) {
-        fill.style.width = '0%';
-        const dLeft = Math.round((new Date(OD_START + 'T00:00:00') - loanToday()) / 86400000);
-        document.getElementById('od-pct').textContent = todayStr() < OD_START ? `12월 14일부터 · D-${dLeft}` : '12월 14일 잔액을 넣으면 시작해요';
-        document.getElementById('od-start').textContent = '';
-    } else {
-        const paid = Math.max(0, start.balance - bal);
-        const pct = start.balance ? paid / start.balance * 100 : 0;
-        fill.style.width = Math.min(100, pct) + '%';
-        document.getElementById('od-pct').innerHTML = `<b>${pct.toFixed(1)}%</b> 갚음 · ${fmtMoney(paid)}`;
-        document.getElementById('od-start').textContent = `출발 ${odMinus(start.balance)}`;
-    }
-
-    // 한 줄 요약: 하루 이자 · 이번 달 카드
-    document.getElementById('od-line').innerHTML =
-        `<span>하루 이자 <b>${fmtMoney(Math.floor(bal * rate / 100 / 365))}</b></span><span>💳 이번 달 카드 <b>${fmtMoney(odCardThisMonth())}</b></span>`;
-
-    // 완납 예상 (출발점 이후 2주 넘게 기록이 쌓였을 때만)
-    const etaEl = document.getElementById('od-eta');
-    etaEl.textContent = '';
-    if (bal <= 0 && start) etaEl.textContent = '🎉 마이너스 통장 졸업!';
-    else if (start && cur && cur.date > start.date) {
-        const days = Math.round((new Date(cur.date) - new Date(start.date)) / 86400000);
-        const perDay = (start.balance - bal) / days;
-        if (days >= 14 && perDay > 0) {
-            const eta = new Date(loanToday().getTime() + Math.ceil(bal / perDay) * 86400000);
-            etaEl.textContent = `지금 속도면 ${eta.getFullYear()}년 ${eta.getMonth() + 1}월에 다 갚아요`;
-        }
-    }
-}
-
-function odToggleForm() {
-    const f = document.getElementById('od-form'), btn = document.getElementById('od-update-btn');
-    const open = f.style.display === 'none';
-    f.style.display = open ? '' : 'none';
-    btn.textContent = open ? '닫기' : '잔액 · 이자율 수정';
-    if (open) {
-        const cur = odCurrent(), loan = odLoan();
-        document.getElementById('od-date').value = todayStr();
-        document.getElementById('od-date').max = todayStr();
-        document.getElementById('od-amount').value = '';
-        document.getElementById('od-amount').placeholder = cur && cur.balance > 0 ? '−' + cur.balance.toLocaleString('ko-KR') : '예: 14020000 (− 없이 써도 돼요)';
-        document.getElementById('od-rate').value = loan && loan.interestRate != null ? loan.interestRate : '';
-    }
-}
-
-function odSave() {
-    const loan = odLoan();
-    if (!loan) return;
-    const date = document.getElementById('od-date').value;
-    const amountIn = document.getElementById('od-amount').value.trim();
-    const rateIn = document.getElementById('od-rate').value.trim();
-    if (amountIn !== '') {
-        const balance = Math.abs(parseInt(amountIn.replace(/[,\s원]/g, '')));   // −를 붙여 써도, 안 붙여도 같은 빚으로
-        if (isNaN(balance)) { alert('잔액을 확인해 주세요. (다 갚았으면 0)'); return; }
-        if (!date) { alert('날짜를 골라 주세요.'); return; }
-        if (!Array.isArray(D.odLog)) D.odLog = [];
-        D.odLog = D.odLog.filter(x => x.date !== date);
-        D.odLog.push({ date, balance, at: Date.now() });
-        if (date >= (loan.balanceAsOf || '')) { loan.remainingBalance = balance; loan.balanceAsOf = date; }
-    }
-    if (rateIn !== '') {
-        const rate = parseFloat(rateIn);
-        if (isNaN(rate) || rate < 0 || rate > 30) { alert('이자율을 확인해 주세요. (예: 4.899)'); return; }
-        loan.interestRate = rate;
-    }
-    save();
-    odToggleForm();
-    renderDebtHero();
-}
 
 // ── 구독 관리 ──
 function subCycleChange() {
@@ -3113,7 +2921,7 @@ function lvAdd() {
         D.livingLog.push({ id: uid(), date, amount, memo, category: lv_category, card });
     }
     lvResetForm();
-    save(); renderLiving(); renderDebtHero();
+    save(); renderLiving();
 }
 
 function lvEdit(id) {
@@ -3137,7 +2945,7 @@ function lvDelete(id) {
     if (!confirm('이 기록을 삭제할까요?')) return;
     D.livingLog = (D.livingLog || []).filter(x => x.id !== id);
     if (_editingLivingId === id) lvResetForm();
-    save(); renderLiving(); renderDebtHero();
+    save(); renderLiving();
 }
 
 window.lvPickCat   = lvPickCat;
@@ -3155,8 +2963,6 @@ window.addLoan            = addLoan;
 window.editLoan           = editLoan;
 window.deleteLoan         = deleteLoan;
 window.loanBulkSetAsOf    = loanBulkSetAsOf;
-window.odToggleForm       = odToggleForm;
-window.odSave             = odSave;
 window.cancelLoanEdit     = cancelLoanEdit;
 window.loanNoticeComplete  = loanNoticeComplete;
 window.loanNoticeUnconfirm = loanNoticeUnconfirm;
@@ -3203,7 +3009,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             // 급여 기록 기능 폐지: 남아 있는 급여 체크·월급날 데이터는 다음 저장 때 함께 지워짐
             delete D.paychecks; delete D.payday;
         },
-        render: () => { odResetOnce(); renderAllGk(); },
+        render: () => renderAllGk(),
     });
 });
 </script>
