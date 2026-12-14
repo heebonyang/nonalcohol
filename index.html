@@ -1144,6 +1144,7 @@ function switchApp(name, btn) {
     btn.classList.add('active');
     window.scrollTo(0, 0);
     if (name === 'gk' && typeof showTab === 'function') showTab('living');   // 가계부에 들어가면 생활비부터
+    try { sessionStorage.setItem('tab:main', name); } catch (e) {}   // 새로고침하면 이 탭 그대로
 }
 window.switchApp = switchApp;
 
@@ -1860,11 +1861,20 @@ function showTab(name) {
     if (name === 'reserve') renderReserve();
     if (name === 'subscription') renderSubscriptions();
     if (name === 'loan') renderLoans();
+    try { sessionStorage.setItem('tab:gk', name); } catch (e) {}
 }
 
-// 앱은 언제나 Day 100 탭부터 (예전에 기억해 둔 탭 정보는 지움)
+// 새로 열면 Day 100부터, 새로고침하면 보던 탭 그대로 (sessionStorage: 이 창이 살아 있는 동안만 기억)
 function restoreTabs() {
-    try { localStorage.removeItem('tab:main'); localStorage.removeItem('tab:gk'); } catch (e) {}
+    let main = null, sub = null;
+    try {
+        localStorage.removeItem('tab:main'); localStorage.removeItem('tab:gk');   // 예전 방식(기기에 계속 기억) 정리
+        main = sessionStorage.getItem('tab:main'); sub = sessionStorage.getItem('tab:gk');
+    } catch (e) {}
+    if (main !== 'gk') return;
+    document.querySelectorAll('.app-section').forEach(el => el.classList.toggle('active', el.id === 'app-gk'));
+    document.querySelectorAll('.main-tab').forEach(el => el.classList.toggle('active', el.dataset.app === 'gk'));
+    if (['living', 'reserve', 'subscription', 'loan'].includes(sub)) showTab(sub);
 }
 
 // ── 대출 관리 ──
