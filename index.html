@@ -306,11 +306,6 @@
         #app-jk .btn-live.done { border-color: transparent; background: var(--surface-3); color: var(--ink-2); }
         #app-jk .btn-live:disabled { opacity: 0.45; }
         #app-jk .btn-live.kept { pointer-events: none; }
-        #app-jk .live-url { display: flex; gap: 6px; margin-top: 8px; }
-        #app-jk .live-url input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); font-size: 0.85rem; outline: none; }
-        #app-jk .live-url button { flex: none; height: 40px; padding: 0 12px; border: none; border-radius: 10px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 0.8rem; }
-        #app-jk .live-overlay { display: block; margin-top: 10px; font-size: 0.72rem; color: var(--ink-3); text-align: center; }
-        #app-jk .live-overlay button { border: none; background: none; color: var(--ink-3); text-decoration: underline; font-size: 0.72rem; padding: 2px 4px; }
 
         /* 기록 목록 */
         #app-jk .table-card {
@@ -797,12 +792,7 @@
                 <div class="live-head"><span>🎤 매일 세로 라이브</span><span id="live-count"></span></div>
                 <div class="live-btns">
                     <button class="btn-live" id="live-btn" onclick="jk_toggleLive()">🎤 라이브 완료</button>
-                    <div class="live-url" id="live-url" style="display:none">
-                        <input type="url" id="live-url-in" placeholder="다시보기 링크 (선택)" inputmode="url" autocomplete="off">
-                        <button onclick="jk_saveLiveUrl()">저장</button>
-                    </div>
                 </div>
-                <span class="live-overlay">프리즘 웹 위젯 주소 <button onclick="jk_copyOverlay()">복사</button></span>
             </div>
         </div>
         <div class="table-card fold" id="fold-records">
@@ -1189,7 +1179,7 @@ function jkTrashUses() {
         return { ...r, n: i + 1, over: i >= JK_TRASH.slots ? i - JK_TRASH.slots + 1 : 0, consecutive };
     });
 }
-// 🎤 매일 세로 라이브: D_jk.lives = { 'YYYY-MM-DD': { at, url } }
+// 🎤 매일 세로 라이브: D_jk.lives = { 'YYYY-MM-DD': { at } }
 // 쉼표는 술도 라이브도 함께 쉬는 날 (쉼표 5개를 같이 씀)
 function jkLives() { if (!D_jk.lives || typeof D_jk.lives !== 'object') D_jk.lives = {}; return D_jk.lives; }
 function jkLiveStats() {
@@ -1308,7 +1298,7 @@ function jk_renderTable() {
         const reasonHtml = r.reason ? `<span class="reason-label">${escHtml(r.reason)}</span>` : '';
         const u = !ok ? uses.find(x => x.date === r.date) : null;
         const lv = jkLives()[r.date];
-        const liveTag = lv ? (lv.url ? `<a class="jk-tag live" href="${escHtml(lv.url)}" target="_blank" rel="noopener">🎤 다시보기</a>` : '<span class="jk-tag live">🎤</span>') : '';
+        const liveTag = lv ? '<span class="jk-tag live">🎤</span>' : '';
         const tags = (u ? `<span class="jk-tag ${u.over ? 'over' : 'slot'}">${jkTrashLabel(u)}</span>${u.consecutive ? '<span class="jk-tag warn">이틀 연달아</span>' : ''}` : '') + liveTag;
         return `<div class="jk-row">
             <div class="jk-dot ${ok ? 'o' : 'x'}">${ok ? 'O' : '<span class="rest">,</span>'}</div>
@@ -1396,9 +1386,6 @@ function jk_renderLive(date) {
         : lv ? `✓ ${dLabel} 라이브 완료${jkCanUndo(lv) ? ' (10분 안에 되돌리기)' : ''}`
         : rest ? `, ${dLabel}은 쉼표 — 라이브도 쉬는 날`
         : `🎤 ${dLabel} 라이브 완료`;
-    document.getElementById('live-url').style.display = lv ? '' : 'none';
-    const inp = document.getElementById('live-url-in');
-    if (document.activeElement !== inp) inp.value = lv && lv.url ? lv.url : '';
     const { done, missed } = jkLiveStats();
     document.getElementById('live-count').innerHTML = preStart() ? '' : `<b>${done}회</b>${missed.length ? ` · 빠진 날 ${missed.length}` : ''}`;
 }
@@ -1410,30 +1397,12 @@ function jk_toggleLive() {
         if (!jkCanUndo(lives[date])) return;   // 남긴 기록은 지우지 않음
         if (!confirm(`방금 누른 ${Number(date.slice(5, 7))}/${Number(date.slice(8))} 라이브 기록을 되돌릴까요?`)) return;
         delete lives[date];
-    } else lives[date] = { at: Date.now(), url: '' };
+    } else lives[date] = { at: Date.now() };
     D_jk.lives = { ...lives };
     jk_save();
     jk_renderTable();
 }
-function jk_saveLiveUrl() {
-    const date = document.getElementById('targetDate').value;
-    const lives = jkLives();
-    if (!lives[date]) return;
-    let url = document.getElementById('live-url-in').value.trim();
-    if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
-    D_jk.lives = { ...lives, [date]: { ...lives[date], url: url.slice(0, 300) } };
-    document.getElementById('live-url-in').blur();
-    jk_save();
-    jk_renderTable();
-    syncToast(url ? '다시보기 링크를 저장했어요' : '링크를 지웠어요');
-}
-function jk_copyOverlay() {
-    const url = new URL('overlay.html', location.href).href.split('?')[0];
-    const done = () => syncToast('복사했어요 · 프리즘 위젯 → 웹 위젯에 붙여 넣어요');
-    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => prompt('이 주소를 복사하세요', url));
-    else prompt('이 주소를 복사하세요', url);
-}
-Object.assign(window, { jk_toggleLive, jk_saveLiveUrl, jk_copyOverlay });
+Object.assign(window, { jk_toggleLive });
 
 function jk_addRecord() {
     const date = document.getElementById('targetDate').value;
