@@ -1153,7 +1153,6 @@ function switchApp(name, btn) {
     document.getElementById('app-' + name).classList.add('active');
     btn.classList.add('active');
     window.scrollTo(0, 0);
-    try { localStorage.setItem('tab:main', name); } catch (e) {}   // 새로고침해도 이 탭으로
     if (name === 'gk' && typeof showTab === 'function') showTab('living');   // 가계부에 들어가면 생활비부터
 }
 window.switchApp = switchApp;
@@ -1894,14 +1893,9 @@ function showTab(name) {
     if (name === 'loan') renderLoans();
 }
 
-// 새로고침했을 때 마지막으로 보던 탭으로 (이 기기에만 기억)
+// 앱은 언제나 Day 100 탭부터 (예전에 기억해 둔 탭 정보는 지움)
 function restoreTabs() {
-    let main = null;
-    try { main = localStorage.getItem('tab:main'); localStorage.removeItem('tab:gk'); } catch (e) {}   // 가계부는 언제나 생활비 탭부터
-    if (main === 'gk') {
-        document.querySelectorAll('.app-section').forEach(el => el.classList.toggle('active', el.id === 'app-' + main));
-        document.querySelectorAll('.main-tab').forEach(el => el.classList.toggle('active', el.dataset.app === main));
-    }
+    try { localStorage.removeItem('tab:main'); localStorage.removeItem('tab:gk'); } catch (e) {}
 }
 
 // ── 대출 관리 ──
