@@ -634,6 +634,13 @@
         #app-gk .loan-asof-bulk-row input { flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 16px; color: var(--ink); }
         #app-gk .loan-asof-bulk-row .btn-sm-confirm { height: 40px; padding: 0 14px; }
         /* 학자금 표 */
+        #app-gk .ln-od { background: var(--c-od-soft); border-color: transparent; }
+        #app-gk .ln-od[hidden] { display: none; }
+        #app-gk .ln-od-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.78rem; color: var(--c-od); font-weight: 700; }
+        #app-gk .ln-od-asof { font-size: 0.72rem; color: var(--ink-3); font-weight: 500; }
+        #app-gk .ln-od-value { font-size: 2.1rem; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+        #app-gk .ln-od-sub { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 0.76rem; color: var(--ink-2); }
+        #app-gk .ln-od-sub b { color: var(--c-od); font-variant-numeric: tabular-nums; }
         #app-gk .ln-sum { background: var(--c-edu-soft); border-color: transparent; }
         #app-gk .ln-sum-label { font-size: 0.78rem; color: var(--c-edu); font-weight: 700; }
         #app-gk .ln-sum-value { font-size: 2.1rem; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -830,7 +837,7 @@
             <button class="gk-tab active" onclick="showTab('living')">생활비</button>
             <button class="gk-tab" onclick="showTab('reserve')">비상금</button>
             <button class="gk-tab" onclick="showTab('subscription')">구독</button>
-            <button class="gk-tab" onclick="showTab('loan')">학자금</button>
+            <button class="gk-tab" onclick="showTab('loan')">대출</button>
         </div>
 
         <div id="tab-living">
@@ -915,6 +922,11 @@
 
         <div id="tab-loan" style="display:none">
             <!-- 합계 -->
+            <div class="card ln-od" id="ln-od" hidden>
+                <div class="ln-od-label"><span>마이너스 통장</span><span class="ln-od-asof" id="ln-od-asof"></span></div>
+                <div class="ln-od-value serif" id="ln-od-bal">0원</div>
+                <div class="ln-od-sub" id="ln-od-sub"></div>
+            </div>
             <div class="card ln-sum">
                 <div class="ln-sum-label">🎓 학자금 잔액 합계</div>
                 <div class="ln-sum-value serif" id="ln-total">0원</div>
@@ -2064,13 +2076,24 @@ function renderLoans() {
     }
 
     const t0 = loanToday();
-    const short = name => String(name).replace(/^학자금\s*/, '') || name;      // 탭이 '학자금'이라 이름은 짧게
+    const short = name => String(name).replace(/^학자금\s*/, '') || name;      // 이름의 '학자금'은 빼고 짧게
     const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
     const mdStr = s => `${Number(s.slice(5, 7))}/${Number(s.slice(8))}`;
     const won = n => Math.round(n).toLocaleString('ko-KR');
     const stats = loans.map(l => ({ loan: l, st: loanStatus(l) }));
 
     // ── 합계 ──
+    // ── 마이너스 통장 잔액 (학자금 합계 위) ──
+    const od = stats.find(x => isOD(x.loan));
+    const odBox = document.getElementById('ln-od');
+    odBox.hidden = !od;
+    if (od) {
+        const bal = od.loan.remainingBalance || 0, n = od.st && od.st.next;
+        document.getElementById('ln-od-bal').textContent = (bal > 0 ? '−' : '') + fmtMoney(bal);
+        document.getElementById('ln-od-asof').textContent = od.loan.balanceAsOf ? `${mdStr(od.loan.balanceAsOf)} 기준` : '';
+        document.getElementById('ln-od-sub').innerHTML = `<span>연 ${od.loan.interestRate != null ? od.loan.interestRate : '-'}%</span>` +
+            `<span>${n ? `다음 이자 ${md(n.payDate)} · <b>${fmtMoney(n.interest)}</b>` : ''}</span>`;
+    }
     const total = stats.filter(x => !isOD(x.loan)).reduce((s, x) => s + (x.st ? x.st.balanceNow : (x.loan.remainingBalance || 0)), 0);
     document.getElementById('ln-total').textContent = fmtMoney(total);
     // 상환 진행률(기간 기준): 원금 상환 회차 중 지나간 비율
