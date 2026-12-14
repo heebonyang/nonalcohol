@@ -169,6 +169,17 @@
             background: var(--ink); color: var(--bg); border-radius: 12px; padding: 10px 14px; font-size: 0.84rem; font-weight: 600;
             transition: opacity 0.2s, transform 0.2s; box-shadow: 0 6px 20px rgba(0,0,0,0.18);
         }
+        .od-ask { position: fixed; inset: 0; z-index: 140; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,0.38); }
+        .od-ask[hidden] { display: none; }
+        .od-ask-box { width: 100%; max-width: 360px; background: var(--surface); color: var(--ink); border-radius: var(--radius); padding: 20px 18px 16px; box-shadow: 0 12px 36px rgba(0,0,0,0.22); }
+        .od-ask-title { font-size: 1rem; font-weight: 800; line-height: 1.4; }
+        .od-ask-sub { margin-top: 6px; font-size: 0.8rem; color: var(--ink-3); line-height: 1.5; }
+        .od-ask-box input { width: 100%; height: 48px; margin-top: 14px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; outline: none; }
+        .od-ask-box input:focus { border-color: var(--ink-2); background: var(--surface); }
+        .od-ask-btns { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 12px; }
+        .od-ask-btns button { height: 46px; border: none; border-radius: 12px; font-weight: 800; font-size: 0.92rem; }
+        .od-ask-later { background: var(--surface-3); color: var(--ink-2); }
+        .od-ask-save { background: var(--ink); color: var(--bg); }
         .sync-toast.show { opacity: 1; transform: translate(-50%, 0); }
         .sync-toast.warn { background: var(--warn); color: #fff; }
         .sync-toast.bad { background: var(--bad); color: #fff; }
@@ -725,6 +736,19 @@
 <div class="test-bar" id="test-bar" hidden>🧪 테스트 모드 · <b id="test-date"></b>인 것처럼 · 실제 기록과 분리
     <span><button onclick="testReset()">처음부터</button><a href="./">끝내기</a></span></div>
 <div class="sync-toast" id="sync-toast"></div>
+
+<!-- 마통 이자일 알림창: 이자가 빠져나간 뒤 잔액을 아직 안 넣었으면 -->
+<div class="od-ask" id="od-ask" hidden>
+    <div class="od-ask-box" role="dialog" aria-labelledby="od-ask-title">
+        <div class="od-ask-title" id="od-ask-title"></div>
+        <div class="od-ask-sub" id="od-ask-sub"></div>
+        <input type="text" id="od-ask-in" inputmode="numeric" autocomplete="off">
+        <div class="od-ask-btns">
+            <button class="od-ask-later" onclick="odAskLater()">나중에</button>
+            <button class="od-ask-save" onclick="odAskSave()">반영</button>
+        </div>
+    </div>
+</div>
 
 <!-- ══ 메인 탭 내비게이션 ══ -->
 <nav class="main-nav">
@@ -1570,7 +1594,7 @@ function syncStore(name, ref, { apply, render }) {
         st.exists = snap.exists();
         if (!snap.metadata.fromCache) st.fromServer = true;
         // 내용은 그대로고 상태(서버 확인·저장 완료)만 바뀐 알림이면 다시 그리지 않음
-        if (st.ready && JSON.stringify(data) === st.lastJson) { syncUi(); maybeDailyBackup(); return; }
+        if (st.ready && JSON.stringify(data) === st.lastJson) { syncUi(); maybeDailyBackup(); if (name === 'gk') odAskCheck(); return; }
         st.synced = {};
         Object.keys(data).forEach(k => { st.synced[k] = JSON.stringify(data[k]); });
         st.ready = true; st.failed = false;
@@ -1760,6 +1784,7 @@ function refreshForToday(force = false) {
     const today = todayStr();
     document.body.classList.toggle('pre-start', preStart());
     maybeDailyBackup();   // 앱을 켜 둔 채 날짜가 바뀌어도 그날 백업
+    if (typeof odAskCheck === 'function') odAskCheck();   // 켜 둔 채 이자일이 와도 알림창
     if (!force && today === _renderedDay) return;
     const prev = _renderedDay;
     _renderedDay = today;
@@ -1783,7 +1808,65 @@ setInterval(() => { if (document.visibilityState === 'visible') refreshForToday(
 
 function renderAllGk() {
     renderSubscriptions(); renderLoans(); renderLvCats(); renderLiving(); renderReserve();
+    odAskCheck();
 }
+
+// ── 마통 이자일 알림창 ──
+// 매달 이자 납부일(마통 대출의 paymentDay)이 지났는데, 그날 이후 마통 잔액을 아직 안 넣었으면 잔액을 물어봄.
+// 반영하면: 잔액·기준일(오늘)을 바꾸고, 그달 이자를 낸 것으로 기록. '나중에'는 그날 하루만 안 물어봄.
+function odAskDue() {
+    const loan = (D.loans || []).find(l => l.repaymentType === 'overdraft');
+    if (!loan || !loan.paymentDay || !loan.balanceAsOf) return null;
+    const t = loanToday();
+    let due = loanPayDate(t.getFullYear(), t.getMonth(), loan.paymentDay);
+    if (due > t) due = loanPayDate(t.getFullYear(), t.getMonth() - 1, loan.paymentDay);
+    const dueStr = fmtDate(due);
+    if (loan.balanceAsOf >= dueStr) return null;   // 이자일 뒤에 이미 잔액을 넣음
+    return { loan, due, dueStr };
+}
+function odAskCheck() {
+    const st = SYNC.gk;
+    if (!st || !st.fromServer) return;
+    const box = document.getElementById('od-ask');
+    const a = odAskDue();
+    if (!a) { box.hidden = true; return; }
+    if (!box.hidden) return;
+    try { if (localStorage.getItem('odAskLater') === todayStr()) return; } catch (e) {}
+    const md = `${a.due.getMonth() + 1}월 ${a.due.getDate()}일`;
+    document.getElementById('od-ask-title').textContent = `💳 ${md} 마통 이자가 빠져나갔어요`;
+    document.getElementById('od-ask-sub').textContent = `지금 마이너스 통장 잔액을 넣어 주세요. (전: ${a.loan.remainingBalance.toLocaleString('ko-KR')}원 · ${Number(a.loan.balanceAsOf.slice(5, 7))}/${Number(a.loan.balanceAsOf.slice(8))} 기준)`;
+    const inp = document.getElementById('od-ask-in');
+    inp.value = ''; inp.placeholder = '예: ' + a.loan.remainingBalance.toLocaleString('ko-KR');
+    box.hidden = false;
+}
+function odAskLater() {
+    try { localStorage.setItem('odAskLater', todayStr()); } catch (e) {}
+    document.getElementById('od-ask').hidden = true;
+}
+function odAskSave() {
+    const a = odAskDue();
+    if (!a) { document.getElementById('od-ask').hidden = true; return; }
+    const v = Math.abs(parseInt(document.getElementById('od-ask-in').value.replace(/[^\d-]/g, ''), 10));   // − 나 쉼표를 써도 됨
+    if (isNaN(v)) { alert('잔액을 숫자로 넣어 주세요. (다 갚았으면 0)'); return; }
+    const loan = a.loan;
+    // 그달 이자를 낸 것으로 기록 (출금 내역으로 이미 넣었으면 그대로)
+    const key = `${a.due.getFullYear()}.${pad(a.due.getMonth() + 1)}`;
+    const done = (loan.completedSchedule || []).some(c => c.date === key);
+    const it = (calcRepaymentSchedule(loan) || []).find(x => x.date === key);
+    if (!done && it) {
+        loan.completedSchedule = [...(loan.completedSchedule || []), { date: key, actualAmount: it.payment, paidOn: a.dueStr, due: a.dueStr,
+            principal: 0, interest: it.interest, prevBalance: loan.remainingBalance, prevAsOf: loan.balanceAsOf }];
+    }
+    loan.remainingBalance = v;
+    loan.balanceAsOf = todayStr();
+    save();
+    document.getElementById('od-ask').hidden = true;
+    renderLoans();
+    syncToast(`마통 잔액 ${v.toLocaleString('ko-KR')}원으로 반영했어요`);
+}
+window.odAskLater = odAskLater;
+document.getElementById('od-ask-in').addEventListener('keydown', e => { if (e.key === 'Enter') odAskSave(); });
+window.odAskSave = odAskSave;
 
 function showTab(name) {
     const TABS = ['living', 'reserve', 'subscription', 'loan'];
@@ -2332,7 +2415,8 @@ function loanImportPayments() {
             loan.completedSchedule.push({ date: c.it.date, actualAmount: actual, paidOn: e.date, due: fmtDate(c.it.payDate), principal: c.it.principal, interest: c.it.interest,
                                           prevBalance: loan.remainingBalance, prevAsOf: loan.balanceAsOf || null });
             // 그 회차까지 낸 것으로 잔액·기준일을 맞춤 (이후 이자는 실제 출금일부터)
-            if (!loan.balanceAsOf || e.date >= loan.balanceAsOf) {
+            // 마통은 이자가 나가도 잔액은 직접 넣음(이자일 알림창) → 잔액·기준일은 건드리지 않음
+            if (loan.repaymentType !== 'overdraft' && (!loan.balanceAsOf || e.date >= loan.balanceAsOf)) {
                 loan.remainingBalance = c.it.balance;
                 loan.balanceAsOf = e.date;
             }
