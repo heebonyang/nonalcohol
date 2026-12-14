@@ -2461,6 +2461,8 @@ function odCardThisMonth() {
     return (D.livingLog || []).filter(x => x.card !== false && x.date.startsWith(ym)).reduce((s, x) => s + x.amount, 0);
 }
 
+// 마통 잔액은 빚이라 앞에 − 를 붙여 보여 줌 (저장은 양수 그대로)
+const odMinus = v => (v > 0 ? '−' : '') + fmtMoney(v);
 function renderDebtHero() {
     const hero = document.getElementById('od-hero');
     const ub = document.getElementById('od-update-btn');
@@ -2471,7 +2473,7 @@ function renderDebtHero() {
     const cur = odCurrent();
     const bal = cur ? cur.balance : 0;
     const rate = Number(loan.interestRate) || 0;
-    document.getElementById('od-balance').textContent = fmtMoney(bal);
+    document.getElementById('od-balance').textContent = odMinus(bal);
     document.getElementById('od-asof').textContent = cur && cur.date ? `${odMd(cur.date)} 기준` : '';
 
     // 진행률 (12/14 잔액 → 0원)
@@ -2487,7 +2489,7 @@ function renderDebtHero() {
         const pct = start.balance ? paid / start.balance * 100 : 0;
         fill.style.width = Math.min(100, pct) + '%';
         document.getElementById('od-pct').innerHTML = `<b>${pct.toFixed(1)}%</b> 갚음 · ${fmtMoney(paid)}`;
-        document.getElementById('od-start').textContent = `출발 ${fmtMoney(start.balance)}`;
+        document.getElementById('od-start').textContent = `출발 ${odMinus(start.balance)}`;
     }
 
     // 한 줄 요약: 하루 이자 · 이번 달 카드
@@ -2518,7 +2520,7 @@ function odToggleForm() {
         document.getElementById('od-date').value = todayStr();
         document.getElementById('od-date').max = todayStr();
         document.getElementById('od-amount').value = '';
-        document.getElementById('od-amount').placeholder = cur ? cur.balance.toLocaleString('ko-KR') : '';
+        document.getElementById('od-amount').placeholder = cur && cur.balance > 0 ? '−' + cur.balance.toLocaleString('ko-KR') : '예: 14020000 (− 없이 써도 돼요)';
         document.getElementById('od-rate').value = loan && loan.interestRate != null ? loan.interestRate : '';
     }
 }
@@ -2530,8 +2532,8 @@ function odSave() {
     const amountIn = document.getElementById('od-amount').value.trim();
     const rateIn = document.getElementById('od-rate').value.trim();
     if (amountIn !== '') {
-        const balance = parseInt(amountIn);
-        if (isNaN(balance) || balance < 0) { alert('잔액을 확인해 주세요. (다 갚았으면 0)'); return; }
+        const balance = Math.abs(parseInt(amountIn.replace(/[,\s원]/g, '')));   // −를 붙여 써도, 안 붙여도 같은 빚으로
+        if (isNaN(balance)) { alert('잔액을 확인해 주세요. (다 갚았으면 0)'); return; }
         if (!date) { alert('날짜를 골라 주세요.'); return; }
         if (!Array.isArray(D.odLog)) D.odLog = [];
         D.odLog = D.odLog.filter(x => x.date !== date);
