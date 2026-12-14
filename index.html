@@ -1178,6 +1178,7 @@ function switchApp(name, btn) {
     btn.classList.add('active');
     window.scrollTo(0, 0);
     try { localStorage.setItem('tab:main', name); } catch (e) {}   // 새로고침해도 이 탭으로
+    if (name === 'gk' && typeof showTab === 'function') showTab('living');   // 가계부에 들어가면 생활비부터
 }
 window.switchApp = switchApp;
 
@@ -1868,14 +1869,12 @@ function showTab(name) {
     if (name === 'reserve') renderReserve();
     if (name === 'subscription') renderSubscriptions();
     if (name === 'loan') renderLoans();
-    try { localStorage.setItem('tab:gk', name); } catch (e) {}
 }
 
 // 새로고침했을 때 마지막으로 보던 탭으로 (이 기기에만 기억)
 function restoreTabs() {
-    let main = null, sub = null;
-    try { main = localStorage.getItem('tab:main'); sub = localStorage.getItem('tab:gk'); } catch (e) {}
-    if (sub && ['living', 'reserve', 'subscription', 'loan'].includes(sub)) showTab(sub);
+    let main = null;
+    try { main = localStorage.getItem('tab:main'); localStorage.removeItem('tab:gk'); } catch (e) {}   // 가계부는 언제나 생활비 탭부터
     if (main === 'gk') {
         document.querySelectorAll('.app-section').forEach(el => el.classList.toggle('active', el.id === 'app-' + main));
         document.querySelectorAll('.main-tab').forEach(el => el.classList.toggle('active', el.dataset.app === main));
