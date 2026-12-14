@@ -1507,7 +1507,7 @@ const DEFAULT = {
     subscriptions: [],   // [{id, name, cycle, amount, billingDay, billingDate, active}]
     loans: [],
     livingLog: [],       // [{id, date, amount, category, memo, card(신용카드 여부)}] 순수 생활비
-    livingGoal100: 3000000, // 환골탈태 100일(12/14~3/23) 생활비 목표
+    livingGoal100: 3000000, // Day 100(12/14~3/23) 생활비 목표
     reserve100: null,       // 100일 비상금 { goal, items: [{id, name, plan, spent, date}] } (null이면 기본값)
     odLog: [],           // 마통 잔액 기록 [{date, balance, at}]
     livingCats: null,    // 생활비 분류 목록 (null이면 기본값)           // [{id, name, remainingBalance, interestRate, monthlyPayment, paymentDay, memo}]
@@ -2785,7 +2785,7 @@ let _editingLivingId = null;
 
 function lvYmd(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
 
-// ── 생활비 기간: 환골탈태 100일 (Day100 프로젝트와 같은 기간, 고정) ──
+// ── 생활비 기간: Day 100 (프로젝트와 같은 기간, 고정) ──
 const LV_START = JK_PROJECT.start;   // 2026-12-14 (월)
 function lvDate(str) { return new Date(str + 'T00:00:00'); }
 function lvAddDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
@@ -2981,7 +2981,7 @@ function renderLiving() {
     const pct = goal ? spent / goal * 100 : 0;
     const period = { start };
 
-    document.getElementById('lv-month-title').textContent = '환골탈태 100일';
+    document.getElementById('lv-month-title').textContent = '🐛 Day 100';
     document.getElementById('lv-month-range').textContent = `${md(start)} ~ ${md(end)}`;
     document.getElementById('lv-goal-text').textContent = fmtMoney(goal);
     document.getElementById('lv-spent').innerHTML = `${fmtMoney(spent)}<small>/ ${fmtMoney(goal)}</small>`;
@@ -3102,7 +3102,7 @@ function lvAdd() {
     const memo   = document.getElementById('lv-memo').value.trim();
     const card   = document.getElementById('lv-card').checked;
     if (!date) { alert('날짜를 선택해 주세요.'); return; }
-    if (date < LV_START || date > LV_END) { alert('생활비는 환골탈태 100일(12월 14일 ~ 3월 23일) 동안만 기록해요.'); return; }
+    if (date < LV_START || date > LV_END) { alert('생활비는 Day 100(12월 14일 ~ 3월 23일) 동안만 기록해요.'); return; }
     if (!amount || amount <= 0) { alert('금액을 입력해 주세요.'); return; }
     if (!D.livingLog) D.livingLog = [];
     if (_editingLivingId) {
