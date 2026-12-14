@@ -2981,7 +2981,7 @@ function renderLiving() {
     const pct = goal ? spent / goal * 100 : 0;
     const period = { start };
 
-    document.getElementById('lv-month-title').textContent = '🐛 Day 100';
+    document.getElementById('lv-month-title').textContent = 'Day 100';
     document.getElementById('lv-month-range').textContent = `${md(start)} ~ ${md(end)}`;
     document.getElementById('lv-goal-text').textContent = fmtMoney(goal);
     document.getElementById('lv-spent').innerHTML = `${fmtMoney(spent)}<small>/ ${fmtMoney(goal)}</small>`;
