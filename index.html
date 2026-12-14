@@ -668,6 +668,7 @@
         #app-gk .ln-tile-name { font-size: 0.86rem; font-weight: 800; white-space: nowrap; }
         #app-gk .ln-tile-type { font-size: 0.6rem; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--c-edu-soft); color: var(--c-edu); white-space: nowrap; }
         #app-gk .ln-tile-type.annuity { background: var(--c-cash-soft); color: var(--c-cash); }
+        #app-gk .ln-tile-type.overdraft { background: var(--c-od-soft); color: var(--c-od); }
         #app-gk .ln-tile-rate { font-size: 0.66rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
         #app-gk .ln-tile-bal { margin-left: auto; font-size: 0.95rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
         #app-gk .ln-tile-bal small { font-size: 0.66rem; font-weight: 600; color: var(--ink-3); margin-left: 1px; }
@@ -965,6 +966,7 @@
                             <option value="">선택 안 함</option>
                             <option value="annuity">원리금균등상환</option>
                             <option value="principal_equal">원금균등상환</option>
+                            <option value="overdraft">마이너스 통장</option>
                         </select>
                     </div>
                     <div class="form-group" id="loan-grace-group">
@@ -1965,9 +1967,10 @@ function getLoanNextPayDate(loan) {
 }
 
 function renderLoans() {
-    const loans = (D.loans || []).filter(l => l.repaymentType !== 'overdraft');   // 마통은 가계부 맨 위에서만
-    // 기준일 없는 대출 일괄 설정 배너
-    const noAsOf = loans.filter(l => !l.balanceAsOf && l.repaymentType);
+    const loans = D.loans || [];   // 마이너스 통장도 여기서 (매달 이자만 냄)
+    const isOD = l => l.repaymentType === 'overdraft';
+    // 기준일 없는 대출 일괄 설정 배너 (마통은 잔액을 직접 넣으니 제외)
+    const noAsOf = loans.filter(l => !l.balanceAsOf && l.repaymentType && !isOD(l));
     const bulk = document.getElementById('loan-asof-bulk');
     bulk.style.display = noAsOf.length ? '' : 'none';
     if (noAsOf.length) {
@@ -1985,7 +1988,7 @@ function renderLoans() {
     const stats = loans.map(l => ({ loan: l, st: loanStatus(l) }));
 
     // ── 합계 ──
-    const total = stats.reduce((s, x) => s + (x.st ? x.st.balanceNow : (x.loan.remainingBalance || 0)), 0);
+    const total = stats.filter(x => !isOD(x.loan)).reduce((s, x) => s + (x.st ? x.st.balanceNow : (x.loan.remainingBalance || 0)), 0);
     document.getElementById('ln-total').textContent = fmtMoney(total);
     // 상환 진행률(기간 기준): 원금 상환 회차 중 지나간 비율
     const progressOf = (loan, st) => {
@@ -2050,7 +2053,7 @@ function renderLoans() {
               const p = progressOf(loan, st);
               const dleft = n ? Math.round((n.payDate - t0) / 86400000) : null;
               const soon = dleft != null && dleft <= 3;
-              const type = loan.repaymentType === 'annuity' ? '원리금균등' : loan.repaymentType === 'principal_equal' ? '원금균등' : '';
+              const type = loan.repaymentType === 'annuity' ? '원리금균등' : loan.repaymentType === 'principal_equal' ? '원금균등' : isOD(loan) ? '이자만' : '';
               const endYm = st ? `${st.last.payDate.getFullYear()}.${st.last.payDate.getMonth() + 1}` : '';
               return `<div class="ln-tile fold${foldOpen(id) ? ' open' : ''}" id="${id}" onclick="if(!event.target.closest('button'))toggleFold('${id}')">
                 <div class="ln-r1">
@@ -2065,15 +2068,17 @@ function renderLoans() {
                     <span class="ln-tile-next${soon ? ' soon' : ''}">${n ? `${soon ? (dleft === 0 ? '오늘' : `D-${dleft}`) : md(n.payDate)} · ${won(n.payment)}원` : '-'}</span>
                 </div>
                 <div class="fold-body ln-detail">
-                    <div><span>다음 납부</span><b>${n ? `${md(n.payDate)} · 원금 ${won(n.principal)} + 이자 ${won(n.interest)}` : '-'}</b></div>
+                    ${isOD(loan) ? `<div><span>다음 이자</span><b>${n ? `${md(n.payDate)} · ${won(n.interest)}원` : '잔액을 넣어 주세요'}</b></div>
+                    <div><span>1년 이자 (지금 잔액 그대로면)</span><b>${st ? fmtMoney(st.remainingInterest) : '-'}</b></div>`
+                    : `<div><span>다음 납부</span><b>${n ? `${md(n.payDate)} · 원금 ${won(n.principal)} + 이자 ${won(n.interest)}` : '-'}</b></div>
                     <div><span>남은 회차</span><b>${st ? `${st.remainingCount}회` : '-'}</b></div>
-                    <div><span>앞으로 낼 이자</span><b>${st ? fmtMoney(st.remainingInterest) : '-'}</b></div>
+                    <div><span>앞으로 낼 이자</span><b>${st ? fmtMoney(st.remainingInterest) : '-'}</b></div>`}
                     <div><span>잔액 기준</span><b>${loan.balanceAsOf ? mdStr(loan.balanceAsOf) + ' · ' + won(loan.remainingBalance || 0) + '원' : '없음'}</b></div>
                     <button class="btn-sm-edit" onclick="editLoan('${loan.id}')">수정</button>
                 </div>
               </div>`;
           }).join('')
-        : '<div class="empty">등록된 학자금이 없어요</div>';
+        : '<div class="empty">등록된 대출이 없어요</div>';
 }
 
 // 출금 내역으로 넣은 기록 취소 (잔액·기준일도 넣기 전으로)
@@ -2243,7 +2248,7 @@ function parsePaymentLines(text) {
 function paymentCandidates(dateStr, taken) {
     const paid = new Date((dateStr || todayStr()) + 'T00:00:00');
     const list = [];
-    (D.loans || []).filter(l => l.repaymentType && l.repaymentType !== 'overdraft').forEach(loan => {
+    (D.loans || []).filter(l => l.repaymentType).forEach(loan => {   // 마통 이자도 출금 내역으로 찾음
         const done = new Set((loan.completedSchedule || []).map(c => c.date));
         (calcRepaymentSchedule(loan) || []).forEach(it => {
             const key = loan.id + '|' + it.date;
