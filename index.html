@@ -1290,11 +1290,11 @@ function jk_renderTrash() {
 
     const consec = uses.some(u => u.consecutive);
     const statusEl = document.getElementById('jk-trash-status');
-    if (!started) statusEl.textContent = '12월 14일부터 세요. 100일 동안 쉼표 5개까지 쓸 수 있어요.';
+    if (!started) statusEl.textContent = '12월 14일부터 세요. 100일 동안 쉼표(금주도 라이브도 쉬는 날) 5개까지 쓸 수 있어요.';
     else if (ended) statusEl.textContent = over ? `100일 완주! 초과 ${over}개 — 끝까지 이어 간 것 자체가 승리예요.`
         : used === 0 ? '🏆 쉼표 없이 100일 완주!' : `🎉 성공! 쉼표 ${used}개로 ${JK_PROJECT.days - used}일 금주.`;
     else if (over) statusEl.textContent = `초과 ${over} — 성공 기준은 넘었지만 도전은 계속돼요. 오늘 하루에 집중해요.`;
-    else if (used === 0) statusEl.textContent = `아직 쉼표를 쓰지 않았어요. ${JK_TRASH.slots}개 모두 남아 있어요.`;
+    else if (used === 0) statusEl.textContent = `아직 쉼표를 쓰지 않았어요. ${JK_TRASH.slots}개 모두 남아 있어요. 쉼표는 금주도 라이브도 쉬어 가는 날이에요.`;
     else statusEl.textContent = `쉼표 ${JK_TRASH.slots - used}개 남았어요. 남은 날을 다 지키면 ${JK_PROJECT.days - used}일 금주로 성공이에요.`;
     if (consec) statusEl.textContent += ' ⚠️ 이틀 연달아 찍은 쉼표가 있어요.';
 
@@ -1375,7 +1375,7 @@ function jk_useTrash() {
     const consecutive = others.some(u => u.date === jkYmd(jkAdd(d, -1)) || u.date === jkYmd(jkAdd(d, 1)));
     const wasWin = D_jk.records.some(r => r.date === date && r.sober === 'O');
     let msg = n <= JK_TRASH.slots
-        ? `, 쉼표 ${n}/${JK_TRASH.slots}개를 찍어요.\n잠깐 쉬고, 문장은 이어져요. 이날은 라이브도 쉬어요.\n남은 쉼표: ${JK_TRASH.slots - others.length - 1}개\n\n찍은 쉼표는 지우지 않고 남겨요. (잘못 눌렀다면 10분 안에 되돌릴 수 있어요)`
+        ? `, 쉼표 ${n}/${JK_TRASH.slots}개를 찍어요.\n잠깐 쉬고, 문장은 이어져요. 이날은 금주도 라이브도 쉬어요.\n남은 쉼표: ${JK_TRASH.slots - others.length - 1}개\n\n찍은 쉼표는 지우지 않고 남겨요. (잘못 눌렀다면 10분 안에 되돌릴 수 있어요)`
         : `, ${n}번째 쉼표 — "초과 ${n - JK_TRASH.slots}"로 기록돼요.\n성공 기준(5개)은 넘었지만 도전은 계속돼요.`;
     if (consecutive) msg += `\n\n⚠️ 규칙: 쉼표는 이틀 연달아 찍지 않음.\n그래도 정직하게 기록할까요?`;
     if (wasWin) msg += `\n\n이 날의 승리 기록이 쉼표로 바뀌어요.`;
@@ -1399,7 +1399,7 @@ function jk_renderLive(date) {
     btn.disabled = preStart() || !date || date > todayStr() || date < JK_PROJECT.start || date > jkEndStr() || (rest && !lv);
     btn.textContent = preStart() ? '🔒 12월 14일 광안리 첫 라이브부터'
         : lv ? `✓ ${dLabel} 라이브 완료${jkCanUndo(lv) ? ' (10분 안에 되돌리기)' : ''}`
-        : rest ? `, ${dLabel}은 쉼표 — 라이브도 쉬는 날`
+        : rest ? `, ${dLabel}은 쉼표 — 금주도 라이브도 쉬는 날`
         : `🎤 ${dLabel} 라이브 완료`;
     const { done, missed } = jkLiveStats();
     document.getElementById('live-count').innerHTML = preStart() ? '' : `<b>${done}회</b>${missed.length ? ` · 빠진 날 ${missed.length}` : ''}`;
