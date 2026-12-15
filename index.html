@@ -1159,6 +1159,20 @@ let D_jk = { records: [] };
 
 function jk_save() { persist(SYNC.jk, D_jk); }
 
+// 홈페이지용 공개 요약: public/day100 { restDates } — 쉼표 찍은 날짜만 (이유·금주 기록은 빼고)
+// 홈페이지는 이 문서만 읽어서, 오늘이 쉼표 날이면 LIVE 카운트다운이 오늘 방송을 건너뜀
+const JK_PUBLIC_REF = doc(db, 'public', 'day100');
+let _jkPubKey = '';
+function jkPublishRest() {
+    const st = SYNC.jk;
+    if (TEST_MODE || !st || !st.fromServer) return;
+    const restDates = [...new Set((D_jk.records || []).filter(r => r.sober === 'X').map(r => r.date))].sort();
+    const key = JSON.stringify(restDates);
+    if (key === _jkPubKey) return;
+    _jkPubKey = key;
+    setDoc(JK_PUBLIC_REF, { restDates }).catch(e => { console.error('홈페이지 요약 저장 실패', e); _jkPubKey = ''; });
+}
+
 // ── Day100 프로젝트 일정 (heebonmd.web.app 기준, 앱에서 수정 불가) ──
 const JK_PROJECT = Object.freeze({
     start:   '2026-12-14',   // Day 1 · 광안리 첫 라이브 (월)
@@ -1575,7 +1589,7 @@ function syncStore(name, ref, { apply, render }) {
         st.exists = snap.exists();
         if (!snap.metadata.fromCache) st.fromServer = true;
         // 내용은 그대로고 상태(서버 확인·저장 완료)만 바뀐 알림이면 다시 그리지 않음
-        if (st.ready && JSON.stringify(data) === st.lastJson) { syncUi(); maybeDailyBackup(); if (name === 'gk') odAskCheck(); return; }
+        if (st.ready && JSON.stringify(data) === st.lastJson) { syncUi(); maybeDailyBackup(); if (name === 'gk') odAskCheck(); if (name === 'jk') jkPublishRest(); return; }
         st.synced = {};
         Object.keys(data).forEach(k => { st.synced[k] = JSON.stringify(data[k]); });
         st.ready = true; st.failed = false;
@@ -3086,7 +3100,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (TEST_MODE) await testSetup();
     syncStore('jk', JK_DOC_REF, {
         apply: data => { D_jk = { records: [], lives: {}, ...data }; },
-        render: () => jk_renderTable(),
+        render: () => { jk_renderTable(); jkPublishRest(); },
     });
     syncStore('gk', GK_DOC_REF, {
         apply: data => {
