@@ -471,9 +471,6 @@
         #app-gk .cdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; flex-shrink: 0; }
         #app-gk .lv-cat.active { background: var(--cc); border-color: var(--cc); color: #fff; }
         #app-gk .lv-cat.active .cdot { background: #fff !important; }
-        #app-gk .lv-pay { display: inline-block; font-size: 0.66rem; font-weight: 700; border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
-        #app-gk .lv-pay.card { background: var(--c-card-soft); color: var(--c-card); }
-        #app-gk .lv-pay.cash { background: var(--surface-3); color: var(--ink-3); }
         #app-gk .lv-hero {
             background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
             box-shadow: var(--shadow); padding: 14px 16px 16px; margin-bottom: 12px;
@@ -573,8 +570,6 @@
         #app-gk .lv-breakdown-head span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
         #app-gk .lv-breakdown-bar { height: 6px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
         #app-gk .lv-breakdown-bar div { height: 100%; background: var(--accent); border-radius: 999px; }
-        #app-gk .lv-card-check { display: flex; align-items: center; gap: 8px; margin: 2px 2px 14px; font-size: 0.86rem; font-weight: 600; color: var(--ink-2); }
-        #app-gk .lv-card-check input { width: 20px; height: 20px; accent-color: var(--c-card); }
         #app-gk .lv-day-head {
             display: flex; justify-content: space-between; padding: 14px 0 6px;
             font-size: 0.76rem; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums;
@@ -875,7 +870,6 @@
                     <div class="lv-cat-hint" id="lv-cat-hint" style="display:none">분류를 잡고 끌면 순서 변경 · 이름을 누르면 수정 · ✕를 누르면 삭제</div>
                 </div>
                 <div class="form-group"><label>내용 (선택)</label><input type="text" id="lv-memo" placeholder="예: 점심, 편의점, 장보기"></div>
-                <label class="lv-card-check"><input type="checkbox" id="lv-card" checked> 💳 신용카드로 결제</label>
                 <button class="btn btn-primary" id="lv-submit-btn" onclick="lvAdd()">+ 기록하기</button>
             </div>
 
@@ -1471,7 +1465,7 @@ const DEFAULT = {
     spendingLog: [],
     subscriptions: [],   // [{id, name, cycle, amount, billingDay, billingDate, active}]
     loans: [],
-    livingLog: [],       // [{id, date, amount, category, memo, card(신용카드 여부)}] 순수 생활비
+    livingLog: [],       // [{id, date, amount, category, memo}] 순수 생활비
     livingGoal100: 3000000, // Day 100(12/14~3/23) 생활비 목표
     reserve100: null,       // 100일 비상금 { goal, items: [{id, name, plan, spent, date}] } (null이면 기본값)
     odLog: [],           // 마통 잔액 기록 [{date, balance, at}]
@@ -2990,7 +2984,7 @@ function renderLiving() {
         const sum = list.reduce((s, x) => s + x.amount, 0);
         return `<div class="lv-day-head"><span>${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})</span><span>${fmtMoney(sum)}</span></div>` +
             list.map(x => `<div class="list-item">
-                <div class="info"><div class="name">${escHtml(x.memo || x.category || '생활비')}</div><div class="sub"><i class="cdot" style="background:${lvCatColor(x.category || '기타')}"></i>${escHtml(x.category || '기타')}<span class="lv-pay ${x.card === false ? 'cash' : 'card'}">${x.card === false ? '현금' : '💳 카드'}</span></div></div>
+                <div class="info"><div class="name">${escHtml(x.memo || x.category || '생활비')}</div><div class="sub"><i class="cdot" style="background:${lvCatColor(x.category || '기타')}"></i>${escHtml(x.category || '기타')}</div></div>
                 <div class="right"><span class="amount">−${fmtMoney(x.amount)}</span>
                     <button class="btn-sm-edit" onclick="lvEdit('${x.id}')">수정</button>
                     <button class="btn-sm" onclick="lvDelete('${x.id}')">삭제</button></div>
@@ -3002,7 +2996,6 @@ function lvResetForm() {
     _editingLivingId = null;
     document.getElementById('lv-amount').value = '';
     document.getElementById('lv-memo').value = '';
-    document.getElementById('lv-card').checked = true;
     document.getElementById('lv-form-title').textContent = '생활비 기록';
     const btn = document.getElementById('lv-submit-btn');
     btn.textContent = '+ 기록하기';
@@ -3013,16 +3006,15 @@ function lvAdd() {
     const date   = document.getElementById('lv-date').value;
     const amount = parseInt(document.getElementById('lv-amount').value);
     const memo   = document.getElementById('lv-memo').value.trim();
-    const card   = document.getElementById('lv-card').checked;
     if (!date) { alert('날짜를 선택해 주세요.'); return; }
     if (date < LV_START || date > LV_END) { alert('생활비는 Day 100(12월 14일 ~ 3월 23일) 동안만 기록해요.'); return; }
     if (!amount || amount <= 0) { alert('금액을 입력해 주세요.'); return; }
     if (!D.livingLog) D.livingLog = [];
     if (_editingLivingId) {
         const it = D.livingLog.find(x => x.id === _editingLivingId);
-        if (it) Object.assign(it, { date, amount, memo, category: lv_category, card });
+        if (it) Object.assign(it, { date, amount, memo, category: lv_category });
     } else {
-        D.livingLog.push({ id: uid(), date, amount, memo, category: lv_category, card });
+        D.livingLog.push({ id: uid(), date, amount, memo, category: lv_category });
     }
     lvResetForm();
     save(); renderLiving();
@@ -3035,7 +3027,6 @@ function lvEdit(id) {
     document.getElementById('lv-date').value   = it.date;
     document.getElementById('lv-amount').value = it.amount;
     document.getElementById('lv-memo').value   = it.memo || '';
-    document.getElementById('lv-card').checked = it.card !== false;
     lv_category = it.category || '기타';
     renderLvCats();
     document.getElementById('lv-form-title').textContent = '생활비 수정';
